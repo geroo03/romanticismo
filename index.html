@@ -142,11 +142,11 @@ const HOJA=sprite(128,(g,r)=>{g.translate(-r,0);hoja(g,r*2)});
 const PETALOS=TONOS.map(t=>sprite(64,(g,r)=>{const q=g.createLinearGradient(-r,0,r,0);q.addColorStop(0,t[0]);q.addColorStop(.5,t[1]);q.addColorStop(1,t[2]);g.fillStyle=q;g.beginPath();g.moveTo(-r*.8,0);g.bezierCurveTo(-r*.4,-r,r,-r*.9,r*.8,0);g.bezierCurveTo(r,r*.9,-r*.4,r,-r*.8,0);g.fill()}));
 const tono=()=>{const r=Math.random();return r<.36?0:r<.6?1:r<.78?3:r<.93?2:4};
 const spr=(g,im,x,y,s,a=0,sy=1)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(1,sy);g.drawImage(im,-s/2,-s/2,s,s);g.restore()};
-{const g=$('#rosa canvas').getContext('2d');g.translate(300,300);
+function rosaFinal(){const g=$('#rosa canvas').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,600,600);g.translate(300,300);
  for(let i=0;i<5;i++){g.save();g.rotate(i*TAU/5+.3);g.translate(150,0);hoja(g,140);g.restore()}
  pintarRosa(g,240,TONOS[0])}
 
-{const g=$('#tapa canvas').getContext('2d');spr(g,HOJA,45,100,95,2.9);spr(g,HOJA,335,100,95,.25);spr(g,ROSAS[2],105,96,112,1);spr(g,ROSAS[1],272,96,108,2);spr(g,ROSAS[0],190,88,152,0)}
+function rosasTapa(){const g=$('#tapa canvas').getContext('2d');g.clearRect(0,0,380,176);spr(g,HOJA,45,100,95,2.9);spr(g,HOJA,335,100,95,.25);spr(g,ROSAS[2],105,96,112,1);spr(g,ROSAS[1],272,96,108,2);spr(g,ROSAS[0],190,88,152,0)}
 
 /* ---------- Fotos ---------- */
 const provisoria=i=>{const c=document.createElement('canvas');c.width=640;c.height=800;const g=c.getContext('2d');
@@ -306,7 +306,11 @@ $('#empezar').onclick=()=>{
 };
 
 history.scrollRestoration='manual';scrollTo(0,0);
-lienzos();addEventListener('resize',lienzos);
+const repintar=()=>{rosaFinal();rosasTapa();antW=0;lienzos()};
+repintar();addEventListener('resize',lienzos);
+// algunos navegadores vacían los canvas estáticos con la pestaña en segundo plano
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)repintar()});
+for(const c of document.querySelectorAll('canvas'))c.addEventListener('contextrestored',repintar);
 const cargar=()=>fotos.forEach((f,i)=>{f.im.src=C.fotos[i].src});
 Promise.race([document.fonts.load('54px "Yeseva One"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(cargar);
 requestAnimationFrame(cuadro);
