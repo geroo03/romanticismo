@@ -3,6 +3,7 @@
 Dedicatoria web: fotos que aparecen al deslizar, música de fondo y un final con rosas. HTML, CSS y JavaScript sin dependencias ni build.
 
 - `config.js`: textos, fotos, canción y segundo de inicio.
+- `torbellino.js`: final en 3D (Three.js desde CDN). Sin WebGL se ve el final en 2D.
 - `fotos/`: imágenes en JPG.
 - `musica.mp3`: va en la raíz, al lado de `index.html`. Sin ese archivo la página funciona en silencio.
 

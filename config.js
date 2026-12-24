@@ -37,6 +37,17 @@ const CONFIG = {
   tituloFinal: "Falta la última flor",
   ayudaFinal: "Tocá la rosa",
 
+  // Frases que giran de fondo en el torbellino de rosas
+  frases: [
+    "sos la única rosa de mi planeta",
+    "te quierooo",
+    "con vos, a todas las canchas",
+    "te pienso",
+    "mi lugar es al lado tuyo",
+    "gracias por todo",
+  ],
+  botonCarta: "Abrir la carta",
+
   // Carta que aparece entre las rosas
   carta: "Con todo lo lindo y todo lo difícil que tiene la vida, qué suerte cruzarla con vos.",
   cierre: "Te amo",
