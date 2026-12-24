@@ -51,6 +51,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       gl_PointSize = tam * uEscala / max(1., -mv.z);
       gl_Position = projectionMatrix * mv;
     }`;
+  const capas = [];
   function puntos(n, llenar, extras, decl, cuerpo) {
     const g = new T.BufferGeometry(), pos = new Float32Array(n * 3), data = new Float32Array(n * 4);
     const ex = new Float32Array(n * 3);
@@ -60,7 +61,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
     g.setAttribute(extras, new T.BufferAttribute(ex, 3));
     const m = new T.ShaderMaterial({ uniforms: U, vertexShader: vert(decl, cuerpo), fragmentShader: FRAG });
     m.alphaToCoverage = true;
-    const o = new T.Points(g, m); o.frustumCulled = false; escena.add(o); return o;
+    const o = new T.Points(g, m); o.frustumCulled = false; o.userData.n = n; escena.add(o); capas.push(o); return o;
   }
   const tono = () => { const r = Math.random(); return r < .34 ? 0 : r < .52 ? 1 : r < .72 ? 3 : r < .92 ? 2 : 4; };
 
@@ -165,7 +166,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
   }
 
   /* ---------- Cámara, gestos y ciclo ---------- */
-  let dist = 80, vertical = true, yaw = 0, pitch = 0, vy = 0, t = 0, tf = -1, pr = 0, tope = 9, lento = 0, cuadros = 0, comido = 0;
+  let dist = 80, vertical = true, yaw = 0, pitch = 0, vy = 0, t = 0, tf = -1, pr = 0, tope = 9, nivel = 0, lento = 0, cuadros = 0, comido = 0;
   const cam = { d: 60, el: 1.2, az: -1.5 }, delante = new T.Vector3(), lado = new T.Vector3(), foco = new T.Vector3();
   function medir() {
     const w = lienzo.clientWidth, h = lienzo.clientHeight; vertical = h > w;
@@ -205,8 +206,12 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       const fin = tf >= 0;
       if (fin) { if (tf < 5 && tf + dt >= 5) alTerminar(); tf += dt; }
       t += dt; cuadros++;
-      // si el teléfono no llega, baja la resolución una sola vez
-      if (t > 1.5 && tope > 1) { lento = mix(lento || dt, dt, .04); if (lento > .032 && cuadros > 90) { tope = 1; medir(); } }
+      // si el teléfono no llega a ~33 cuadros por segundo: primero baja la resolución y después saca rosas
+      lento = mix(lento || dt, dt, .04);
+      if (lento > .031 && cuadros > 70 && nivel < 3) {
+        nivel++; cuadros = 0; lento = 0;
+        if (nivel < 3) { tope = nivel === 1 ? 1.5 : 1.1; medir(); } else capas.forEach(o => o.geometry.setDrawRange(0, Math.floor(o.userData.n * .6)));
+      }
       U.uT.value += dt * (1 + Math.min(4, Math.abs(v) * 2.2)); // deslizar acelera el remolino
       U.uAbre.value = clamp(t / 3.2);
       U.uOnda.value = Math.min(1, U.uOnda.value + dt / 1.3);

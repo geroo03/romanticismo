@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <title>Una rosa por cada recuerdo</title>
 <meta name="claude:search" content="Dedicatoria romántica interactiva. Se entra escribiendo un nombre, y ahí empieza la música. Al deslizar, las fotos salen de un torbellino 3D de rosas ; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f6b3c0">
+<meta name="theme-color" content="#5c0f2c">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Yeseva+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--wine:#4a0d22;--blush:#f6b3c0;--red:#c8102e;--paper:#fff8f4}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--blush);color:var(--wine);font:500 24px/1.3 Caveat,"Segoe Print",cursive;overflow-x:clip}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body.lock{overflow:hidden}
+button,#fin,#stage{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 h1,h2{font:400 clamp(40px,9vw,76px)/1.05 "Yeseva One",Georgia,serif;margin:0;text-wrap:balance}
 p{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -24,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="lock puerta">
+<body class="lock puerta u3">
 <canvas id="c" aria-hidden="true"></canvas>
 <style>
 /* body.u3: la escena 3D está activa y reemplaza a los dibujos en 2D */
@@ -41,11 +43,42 @@ body.u3{background:#5c0f2c}
 .u3 #ultima{transition:opacity .3s}
 .u3 #rosa{--l:clamp(110px,34vw,150px);position:absolute;width:var(--l);left:calc(50% - var(--l)/2);top:calc(var(--cy,44svh) - var(--l)/2);filter:drop-shadow(0 6px 14px #3f081b)}
 .fin3 #ultima{opacity:0;pointer-events:none}
+html:has(body.u3){scroll-snap-type:y mandatory}
+.u3 #hero,.u3 #ultima,.u3 .parada{scroll-snap-align:start;scroll-snap-stop:always}
+.parada{position:absolute;left:0;width:1px;height:1px}
+#pista{position:fixed;left:0;right:0;bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));display:grid;justify-items:center;gap:2px;color:var(--paper);font-size:25px;text-shadow:0 2px 12px #3f081b,0 0 4px #3f081b;pointer-events:none;opacity:0;transition:opacity .5s}
+#pista.si{opacity:1}
+#pista svg{width:30px;animation:sube 1.5s ease-in-out infinite}
+@keyframes sube{0%,100%{transform:translateY(5px)}50%{transform:translateY(-5px)}}
+@media(orientation:portrait) and (max-height:620px){
+  #hero h1{font-size:33px}#hero p{font-size:21px;line-height:1.15}
+  #hero #tapa{margin-top:26px}#hero #tapa img{width:min(70vw,35svh)}#hero #tapa figcaption{padding:7px 4px 8px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  body #hero,body #ultima{min-height:0}
+  body #hero{padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));display:grid;align-items:center}
+  #hero>div{grid-template-columns:1fr auto;column-gap:32px;row-gap:12px}
+  #hero h1{font-size:40px;align-self:end}
+  #hero>div{max-width:760px;margin:auto}
+  #hero #tapa{grid-column:2;grid-row:1/4;margin:34px 44px 0 0}
+  #hero #tapa img{width:58svh}
+  #hero #tapa figcaption{font-size:21px;padding:6px 0 8px}
+  #hero .pill{align-self:start;margin:0}
+  body #puerta{padding:48px 20px 12px}
+  body #puerta form{width:min(100%,440px);padding:44px 24px 6px;gap:8px;margin-top:0}
+  body #puerta h2{font-size:28px}
+  body #puerta input{height:48px}
+  .u3 #ultima h2{top:14px;font-size:32px}.u3 #ultima p{bottom:10px}
+  .u3 #rosa{--l:92px}
+  #fin #carta{width:min(86vw,560px);grid-template-columns:auto 1fr;column-gap:18px}
+  #fin #carta img{grid-row:1/6;width:34svh;height:62svh}
+}
 </style>
 <canvas id="giro" aria-hidden="true"></canvas>
+<div id="pista" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg><span></span></div>
 
 <style>
-#hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:clamp(68px,9svh,84px) 24px 0}
+#hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:max(clamp(64px,9svh,84px),calc(env(safe-area-inset-top) + 56px)) 24px 0}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hero>div{position:relative;display:grid;gap:clamp(8px,1.6svh,16px);justify-items:center}
 #tapa{position:relative;margin:clamp(20px,4svh,40px) 0 0;background:var(--paper);padding:10px 10px 0;border-radius:3px;box-shadow:0 18px 40px #4a0d2277;transform:rotate(-2.5deg)}
@@ -67,7 +100,8 @@ body.u3{background:#5c0f2c}
 </header>
 
 <style>
-#puerta{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;overflow:auto}
+#puerta{position:fixed;inset:0;z-index:6;display:grid;place-items:start center;padding:max(9svh,env(safe-area-inset-top)) 20px 20px;overflow:auto}
+@media(min-width:700px) and (min-height:700px){#puerta{place-items:center;padding:20px}}
 body:not(.puerta) #puerta{display:none}
 body.puerta #hero>div{visibility:hidden}
 body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
@@ -121,7 +155,7 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 #fin[hidden]{display:none}
 #fin.t3{cursor:grab}
 #fin.t3>canvas,#fin.t3 #minis,#fin:not(.t3) #abrir{display:none}
-#abrir{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,120px);opacity:0;background:var(--paper);color:var(--red);box-shadow:0 10px 26px #2a051299;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s;white-space:nowrap}
+#abrir{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 12px));transform:translate(-50%,120px);opacity:0;background:var(--paper);color:var(--red);box-shadow:0 10px 26px #2a051299;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s;white-space:nowrap}
 #fin.lista #abrir{transform:translate(-50%,0);opacity:1}
 #fin.on #abrir{opacity:0;pointer-events:none}
 #cerrar{font-size:21px;min-height:44px;padding:0 12px}
@@ -129,18 +163,19 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 #fin>canvas{position:absolute;inset:0;width:100%;height:100%}
 .mini{position:absolute;padding:5px;background:var(--paper);border-radius:3px;box-shadow:0 8px 20px #2a0512aa;transition:transform 1.1s cubic-bezier(.2,1.3,.4,1),opacity .4s}
 .mini img{display:block;width:100%;height:100%;object-fit:cover}
-#carta{position:absolute;left:50%;top:50%;width:min(78vw,400px);background:var(--paper);color:var(--wine);padding:26px 24px 20px;text-align:center;border-radius:4px;box-shadow:0 16px 40px #2a0512bb;display:grid;gap:12px;justify-items:center;transform:translate(-50%,-50%) scale(0);transition:transform .9s cubic-bezier(.2,1.3,.4,1)}
+#carta{max-height:calc(100svh - 32px);overflow-y:auto;position:absolute;left:50%;top:50%;width:min(78vw,400px);background:var(--paper);color:var(--wine);padding:26px 24px 20px;text-align:center;border-radius:4px;box-shadow:0 16px 40px #2a0512bb;display:grid;gap:12px;justify-items:center;transform:translate(-50%,-50%) scale(0);transition:transform .9s cubic-bezier(.2,1.3,.4,1)}
 #fin.on #carta{transform:translate(-50%,-50%) scale(1)}
 #carta img{width:100%;height:min(26svh,240px);object-fit:cover;object-position:50% 32%;border-radius:2px}
 #cf{font-size:28px}
 #carta strong{font:400 clamp(38px,10vw,54px)/1.05 "Yeseva One",Georgia,serif;color:var(--red)}
 #volver{font-size:21px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 12px}
 @media(max-height:700px){#carta{padding:16px 18px 6px;gap:6px}#carta img{height:19svh}}
+#carta:focus{outline:0}
 #carta :focus-visible{outline-color:var(--red)}
 #zoom{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#2a0512e6;padding:20px;width:100%}
 #zoom[hidden]{display:none}
 #zoom img{max-width:100%;max-height:86svh;border:10px solid var(--paper);border-radius:3px}
-#son{position:fixed;z-index:9;right:14px;top:14px;width:48px;height:48px;border-radius:50%;background:var(--paper);color:var(--wine);display:grid;place-items:center;padding:0;box-shadow:0 4px 12px #4a0d2244}
+#son{position:fixed;z-index:9;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:var(--paper);color:var(--wine);display:grid;place-items:center;padding:0;box-shadow:0 4px 12px #4a0d2244}
 #son[hidden]{display:none}
 #son svg{width:22px}
 #son[aria-pressed=false] .onda{display:none}
@@ -150,7 +185,7 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
   <canvas aria-hidden="true"></canvas>
   <button class="pill" id="abrir"></button>
   <div id="minis"></div>
-  <div id="carta"><img alt=""><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
+  <div id="carta" tabindex="-1"><img alt=""><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
 </div>
 <button id="zoom" hidden aria-label="Cerrar foto"><img alt=""></button>
 <button id="son" hidden aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cruz" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -168,6 +203,7 @@ const put=(s,t)=>{const e=$(s);e.textContent=t||'';e.hidden=!t};
 put('#titulo','Para '+C.nombre);put('#bajada',C.bajada);put('#tf',C.tituloFinal);put('#af',C.ayudaFinal);
 put('#ct',C.carta);put('#cc',C.cierre);put('#cf',C.firma);
 for(const e of [$('#tapa img'),$('#carta img')]){e.src=C.destacada.src;e.alt=C.destacada.texto}
+$('#pista span').textContent=C.pista||'Deslizá';
 $('#tapa figcaption').textContent=C.destacada.texto;
 
 /* ---------- Dibujo de rosas: se pintan una vez y se reutilizan como sprites ---------- */
@@ -232,6 +268,7 @@ function medir(){
 let antW=0,vortice=null;
 function lienzos(){
   D=Math.min(devicePixelRatio||1,2);medir();
+  if(vortice){vortice.medir();$('#viaje').style.height=(N+.9)*95+'svh';paradas();return}
   if(W===antW&&Math.abs(cv.height/D-innerHeight)<130)return; // la barra del navegador móvil no redibuja todo
   antW=W;$('#viaje').style.height=(N+.9)*95+'svh';ajustar(cv,W,innerHeight);
   const r=$('#ramo'),h=$('#hero').clientHeight,x=ajustar(r,W,h),paso=W<600?50:74,L=[];
@@ -240,8 +277,7 @@ function lienzos(){
     const px=u+rnd(-.3,.3)*paso,py=y+rnd(-.25,.25)*paso;if(py>borde(px/W))L.push([px,py])}
   for(let u=0;u<=W;u+=paso*.55)spr(x,HOJA,u,borde(u/W)+paso*.1,paso*rnd(1.3,1.9),-Math.PI/2+rnd(-.8,.8));
   for(const [px,py] of L)spr(x,ROSAS[tono()],px,py,paso*rnd(1.35,1.9),rnd(0,TAU));
-  if(vortice)vortice.medir();
-  if(!$('#fin').hidden&&!vortice)abrirFinal(true);
+  if(!$('#fin').hidden)abrirFinal(true);
 }
 
 /* ---------- Pétalos que caen ---------- */
@@ -271,7 +307,11 @@ function colgar(t){
     f.el.style.transform=`translate(${x-f.w/2}px,${vy(i)+10}px) rotate(${r}deg) scale(${mix(.25,1,m)})`;f.el.style.opacity=m});
 }
 /* cada foto descansa un momento en el centro antes de pasar a la siguiente */
-const primeraFoto=()=>{const v=$('#viaje');return v.offsetTop-H*.35+.95/(N-.1)*(v.offsetHeight-H*.95)}; // inversa de destino()
+const lugarFoto=i=>{const v=$('#viaje');return v.offsetTop-H*.35+(i+.95)/(N-.1)*(v.offsetHeight-H*.95)}; // inversa de destino()
+const primeraFoto=()=>lugarFoto(0);
+/* un punto de parada por foto: cada gesto avanza una sola */
+function paradas(){const v=$('#viaje');v.querySelectorAll('.parada').forEach(e=>e.remove());
+  for(let i=0;i<N;i++){const e=document.createElement('i');e.className='parada';e.style.top=Math.min(lugarFoto(i),lugarFoto(N-.98))-v.offsetTop+'px';v.append(e)}}
 function destino(){const v=$('#viaje'),q=clamp((scrollY-v.offsetTop+H*.35)/(v.offsetHeight-H*.95))*(N-.1)-.9;
   if(q>=N-1)return N-1;const i=Math.floor(q);return i+soft(clamp((q-i-.12)/.76))}
 
@@ -286,6 +326,7 @@ function cuadro(ms){
     const u=$('#ultima'),fuera=clamp((scrollY-u.offsetTop+H*.95)/(H*.7)); // la última foto también entra al corazón
     vortice.cuadro(dt,{puerta:document.body.classList.contains('puerta'),p:p+soft(fuera),n:N,v:pv});
     if(fuera>0)u.style.setProperty('--cy',vortice.corazon().toFixed(1)+'px');
+    $('#pista').classList.toggle('si',!document.body.classList.contains('lock')&&p>-.3&&p<.6);
     return}
   const a=clamp(scrollY/($('#ultima').offsetTop-H*.25))*2,i=Math.min(1,a|0);
   document.body.style.background=`rgb(${COL[i].map((v,k)=>Math.round(mix(v,COL[i+1][k],a-i)))})`;
@@ -351,12 +392,12 @@ function pintarFinal(ms,dt,t){
 function verFoto(im){$('#zoom img').src=im.src;$('#zoom img').alt=im.alt;$('#zoom').hidden=false;$('#zoom').focus()}
 /* Escena 3D (torbellino.js). Sin WebGL, sin three.js o con movimiento reducido queda todo en 2D */
 function iniciar3D(){
-  if(quiet||!window.THREE||!window.crearTorbellino||location.protocol==='file:')return;
+  if(quiet||!window.THREE||!window.crearTorbellino||location.protocol==='file:'){document.body.classList.remove('u3');return}
   document.body.classList.add('u3');
   try{
     vortice=crearTorbellino({lienzo:$('#giro'),zona:fin,rosas:ROSAS,petalos:PETALOS,frases:C.frases,alTocarFoto:verFoto,alTerminar:()=>fin.classList.add('lista')});
   }catch(e){console.warn('Escena 3D no disponible:',e);vortice=null;document.body.classList.remove('u3');return}
-  document.body.style.background='';
+  document.body.style.background='';lienzos();
   const d=$('#tapa img'),poner=()=>vortice.agregarFoto(0,d,C.destacada.texto);
   d.complete&&d.naturalWidth?poner():d.addEventListener('load',poner);
   fotos.forEach((f,i)=>{if(f.im.naturalWidth)vortice.agregarFoto(i+1,f.im,C.fotos[i].texto||'')});
@@ -364,9 +405,10 @@ function iniciar3D(){
 function abrirTorbellino(){
   if(!vortice)return false;
   fin.classList.add('t3');fin.hidden=false;document.body.classList.add('lock','fin3');$('#carta').style.transitionDelay='0s';
+  if(navigator.vibrate)navigator.vibrate([18,60,30]);
   vortice.abrir();return true}
 $('#abrir').textContent=C.botonCarta;
-$('#abrir').onclick=()=>{fin.classList.add('on');$('#cerrar').focus({preventScroll:true})};
+$('#abrir').onclick=()=>{fin.classList.add('on');$('#carta').focus({preventScroll:true})};
 $('#cerrar').onclick=()=>fin.classList.remove('on');
 $('#rosa').onclick=()=>abrirTorbellino()||abrirFinal(false);
 fc.onclick=e=>{if(!quiet)estallar(e.clientX,e.clientY,26)};
@@ -407,6 +449,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)repintar()
 for(const c of document.querySelectorAll('canvas'))c.addEventListener('contextrestored',repintar);
 const cargar=()=>fotos.forEach((f,i)=>{f.im.src=C.fotos[i].src});
 Promise.race([Promise.all([document.fonts.load('54px "Yeseva One"'),document.fonts.load('700 50px Caveat'),new Promise(r=>addEventListener('DOMContentLoaded',r))]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{cargar();document.readyState==='loading'?addEventListener('DOMContentLoaded',iniciar3D):iniciar3D()});
+setTimeout(()=>{if(!vortice)document.body.classList.remove('u3')},9000); // sin conexión a three.js: versión en 2D
 requestAnimationFrame(cuadro);
 }
 </script>

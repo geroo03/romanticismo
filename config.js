@@ -33,6 +33,8 @@ const CONFIG = {
     { src: "fotos/7.jpg", texto: "Y todas las que faltan" },
   ],
 
+  pista: "Deslizá", // ayuda que aparece sobre la primera foto
+
   // Antes del botón final
   tituloFinal: "Falta la última flor",
   ayudaFinal: "Tocá la rosa",
