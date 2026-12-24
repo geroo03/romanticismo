@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Una rosa por cada recuerdo</title>
-<meta name="claude:search" content="Dedicatoria romántica interactiva. Se entra escribiendo un nombre, y ahí empieza la música. Al deslizar, las fotos aparecen colgadas de una enredadera de rosas ; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
+<meta name="claude:search" content="Dedicatoria romántica interactiva. Se entra escribiendo un nombre, y ahí empieza la música. Al deslizar, las fotos salen de un torbellino 3D de rosas ; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f6b3c0">
@@ -26,6 +26,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 </head>
 <body class="lock puerta">
 <canvas id="c" aria-hidden="true"></canvas>
+<style>
+/* body.u3: la escena 3D está activa y reemplaza a los dibujos en 2D */
+#giro{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;display:none;background:radial-gradient(circle at 50% 44%,#d9486e,#97193f 42%,#3f081b)}
+body.u3{background:#5c0f2c}
+.u3 #giro{display:block}
+.u3 #c,.u3 #ramo,.u3 .foto{display:none}
+.u3 #hero{color:var(--paper);text-shadow:0 2px 14px #3f081b}
+.u3 #tapa,.u3 .pill{text-shadow:none}
+.u3 #tapa{color:var(--wine)}
+.u3 #ultima h2,.u3 #ultima p{position:absolute;left:24px;right:24px;text-shadow:0 2px 16px #3f081b,0 0 4px #3f081b}
+.u3 #ultima h2{top:clamp(68px,10svh,96px)}
+.u3 #ultima p{bottom:clamp(30px,9svh,90px)}
+.u3 #ultima{transition:opacity .3s}
+.u3 #rosa{--l:clamp(110px,34vw,150px);position:absolute;width:var(--l);left:calc(50% - var(--l)/2);top:calc(var(--cy,44svh) - var(--l)/2);filter:drop-shadow(0 6px 14px #3f081b)}
+.fin3 #ultima{opacity:0;pointer-events:none}
+</style>
+<canvas id="giro" aria-hidden="true"></canvas>
 
 <style>
 #hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:clamp(68px,9svh,84px) 24px 0}
@@ -102,9 +119,8 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 <style>
 #fin{position:fixed;inset:0;z-index:5;overflow:hidden}
 #fin[hidden]{display:none}
-#fin.t3{background:radial-gradient(circle at 50% 44%,#d9486e,#97193f 42%,#3f081b)}
-#fin.t3>canvas:not(#giro),#fin.t3 #minis,#fin:not(.t3) #giro,#fin:not(.t3) #abrir{display:none}
-#giro{cursor:grab}
+#fin.t3{cursor:grab}
+#fin.t3>canvas,#fin.t3 #minis,#fin:not(.t3) #abrir{display:none}
 #abrir{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,120px);opacity:0;background:var(--paper);color:var(--red);box-shadow:0 10px 26px #2a051299;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s;white-space:nowrap}
 #fin.lista #abrir{transform:translate(-50%,0);opacity:1}
 #fin.on #abrir{opacity:0;pointer-events:none}
@@ -132,7 +148,6 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 </style>
 <div id="fin" hidden role="dialog" aria-label="Carta final">
   <canvas aria-hidden="true"></canvas>
-  <canvas id="giro" aria-hidden="true"></canvas>
   <button class="pill" id="abrir"></button>
   <div id="minis"></div>
   <div id="carta"><img alt=""><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
@@ -199,7 +214,7 @@ const fotos=C.fotos.map((f,i)=>{
   const el=document.createElement('figure'),im=new Image(),cap=document.createElement('figcaption');
   el.className='foto';im.alt=f.texto||'Foto '+(i+1);cap.textContent=f.texto||'';el.append(im,cap);$('#stage').append(el);
   const o={el,im,r:1.25,w:0,h:0};
-  im.onload=()=>{o.r=clamp(im.naturalHeight/im.naturalWidth,.7,1.4);medir()};
+  im.onload=()=>{if(vortice)vortice.agregarFoto(i+1,im,cap.textContent);o.r=clamp(im.naturalHeight/im.naturalWidth,.7,1.4);medir()};
   im.onerror=()=>{im.onerror=null;im.src=provisoria(i)};
   return o});
 
@@ -214,7 +229,7 @@ function medir(){
   }
   TOP=Math.max(TOP,(H-alto)/2-6); // centra la foto más alta
 }
-let antW=0;
+let antW=0,vortice=null;
 function lienzos(){
   D=Math.min(devicePixelRatio||1,2);medir();
   if(W===antW&&Math.abs(cv.height/D-innerHeight)<130)return; // la barra del navegador móvil no redibuja todo
@@ -225,7 +240,8 @@ function lienzos(){
     const px=u+rnd(-.3,.3)*paso,py=y+rnd(-.25,.25)*paso;if(py>borde(px/W))L.push([px,py])}
   for(let u=0;u<=W;u+=paso*.55)spr(x,HOJA,u,borde(u/W)+paso*.1,paso*rnd(1.3,1.9),-Math.PI/2+rnd(-.8,.8));
   for(const [px,py] of L)spr(x,ROSAS[tono()],px,py,paso*rnd(1.35,1.9),rnd(0,TAU));
-  if(!$('#fin').hidden)giro3d?vortice.medir():abrirFinal(true);
+  if(vortice)vortice.medir();
+  if(!$('#fin').hidden&&!vortice)abrirFinal(true);
 }
 
 /* ---------- Pétalos que caen ---------- */
@@ -255,16 +271,22 @@ function colgar(t){
     f.el.style.transform=`translate(${x-f.w/2}px,${vy(i)+10}px) rotate(${r}deg) scale(${mix(.25,1,m)})`;f.el.style.opacity=m});
 }
 /* cada foto descansa un momento en el centro antes de pasar a la siguiente */
+const primeraFoto=()=>{const v=$('#viaje');return v.offsetTop-H*.35+.95/(N-.1)*(v.offsetHeight-H*.95)}; // inversa de destino()
 function destino(){const v=$('#viaje'),q=clamp((scrollY-v.offsetTop+H*.35)/(v.offsetHeight-H*.95))*(N-.1)-.9;
   if(q>=N-1)return N-1;const i=Math.floor(q);return i+soft(clamp((q-i-.12)/.76))}
 
-let ult=0,vortice=null,giro3d=false;
+let ult=0;
 function cuadro(ms){
   requestAnimationFrame(cuadro);
   const t=ms/1000,dt=Math.min(.05,t-ult);ult=t;
-  if(!$('#fin').hidden)return giro3d?vortice.cuadro(dt):pintarFinal(ms,dt,t);
+  if(!$('#fin').hidden&&!vortice)return pintarFinal(ms,dt,t);
   const n=quiet?destino():mix(p,destino(),1-Math.exp(-dt*7));
   pv=dt?(n-p)/dt:0;p=n;giro=mix(giro,quiet?0:clamp(pv*7,-11,11),1-Math.exp(-dt*5));
+  if(vortice){
+    const u=$('#ultima'),fuera=clamp((scrollY-u.offsetTop+H*.95)/(H*.7)); // la última foto también entra al corazón
+    vortice.cuadro(dt,{puerta:document.body.classList.contains('puerta'),p:p+soft(fuera),n:N,v:pv});
+    if(fuera>0)u.style.setProperty('--cy',vortice.corazon().toFixed(1)+'px');
+    return}
   const a=clamp(scrollY/($('#ultima').offsetTop-H*.25))*2,i=Math.min(1,a|0);
   document.body.style.background=`rgb(${COL[i].map((v,k)=>Math.round(mix(v,COL[i+1][k],a-i)))})`;
   g.clearRect(0,0,W,innerHeight+99);lluvia(g,dt,t,innerHeight);
@@ -327,21 +349,28 @@ function pintarFinal(ms,dt,t){
     c.rosa?spr(fg,ROSAS[c.k],c.x,c.y,c.s*2.2,c.a):spr(fg,PETALOS[c.k],c.x,c.y,c.s,c.a,.4+.6*Math.abs(Math.sin(t*4+c.f)))}
 }
 function verFoto(im){$('#zoom img').src=im.src;$('#zoom img').alt=im.alt;$('#zoom').hidden=false;$('#zoom').focus()}
-/* Final en 3D (torbellino.js). Sin WebGL, sin three.js o con movimiento reducido queda el final en 2D */
-function abrirTorbellino(){
-  if(quiet||!window.THREE||!window.crearTorbellino||location.protocol==='file:')return false;
+/* Escena 3D (torbellino.js). Sin WebGL, sin three.js o con movimiento reducido queda todo en 2D */
+function iniciar3D(){
+  if(quiet||!window.THREE||!window.crearTorbellino||location.protocol==='file:')return;
+  document.body.classList.add('u3');
   try{
-    vortice=vortice||crearTorbellino({lienzo:$('#giro'),rosas:ROSAS,petalos:PETALOS,frases:C.frases,
-      fotos:[{im:$('#tapa img')},...fotos].filter(f=>f.im.naturalWidth),alTocarFoto:f=>verFoto(f.im),alTerminar:()=>fin.classList.add('lista')});
-  }catch(e){console.warn('Final 3D no disponible:',e);return false}
-  giro3d=true;fin.classList.add('t3');fin.hidden=false;document.body.classList.add('lock');$('#carta').style.transitionDelay='0s';
+    vortice=crearTorbellino({lienzo:$('#giro'),zona:fin,rosas:ROSAS,petalos:PETALOS,frases:C.frases,alTocarFoto:verFoto,alTerminar:()=>fin.classList.add('lista')});
+  }catch(e){console.warn('Escena 3D no disponible:',e);vortice=null;document.body.classList.remove('u3');return}
+  document.body.style.background='';
+  const d=$('#tapa img'),poner=()=>vortice.agregarFoto(0,d,C.destacada.texto);
+  d.complete&&d.naturalWidth?poner():d.addEventListener('load',poner);
+  fotos.forEach((f,i)=>{if(f.im.naturalWidth)vortice.agregarFoto(i+1,f.im,C.fotos[i].texto||'')});
+}
+function abrirTorbellino(){
+  if(!vortice)return false;
+  fin.classList.add('t3');fin.hidden=false;document.body.classList.add('lock','fin3');$('#carta').style.transitionDelay='0s';
   vortice.abrir();return true}
 $('#abrir').textContent=C.botonCarta;
 $('#abrir').onclick=()=>{fin.classList.add('on');$('#cerrar').focus({preventScroll:true})};
 $('#cerrar').onclick=()=>fin.classList.remove('on');
 $('#rosa').onclick=()=>abrirTorbellino()||abrirFinal(false);
 fc.onclick=e=>{if(!quiet)estallar(e.clientX,e.clientY,26)};
-$('#volver').onclick=()=>{giro3d=false;fin.hidden=true;fin.classList.remove('on','t3','lista');chispas=[];document.body.classList.remove('lock');scrollTo({top:$('#viaje').offsetTop,behavior:'instant'})};
+$('#volver').onclick=()=>{if(vortice)vortice.cerrar();fin.hidden=true;fin.classList.remove('on','t3','lista');chispas=[];document.body.classList.remove('lock','fin3');scrollTo({top:primeraFoto(),behavior:'instant'})};
 $('#zoom').onclick=()=>{$('#zoom').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').hidden=true});
 
@@ -367,8 +396,7 @@ $('#puerta form').onsubmit=e=>{
 };
 $('#empezar').onclick=()=>{
   document.body.classList.remove('lock');
-  const v=$('#viaje'); // inversa de destino(): deja la primera foto en el centro
-  scrollTo({top:v.offsetTop-H*.35+.95/(N-.1)*(v.offsetHeight-H*.95),behavior:quiet?'auto':'smooth'});
+  scrollTo({top:primeraFoto(),behavior:quiet?'auto':'smooth'});
 };
 
 history.scrollRestoration='manual';scrollTo(0,0);
@@ -378,7 +406,7 @@ repintar();addEventListener('resize',lienzos);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)repintar()});
 for(const c of document.querySelectorAll('canvas'))c.addEventListener('contextrestored',repintar);
 const cargar=()=>fotos.forEach((f,i)=>{f.im.src=C.fotos[i].src});
-Promise.race([document.fonts.load('54px "Yeseva One"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(cargar);
+Promise.race([Promise.all([document.fonts.load('54px "Yeseva One"'),document.fonts.load('700 50px Caveat'),new Promise(r=>addEventListener('DOMContentLoaded',r))]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{cargar();document.readyState==='loading'?addEventListener('DOMContentLoaded',iniciar3D):iniciar3D()});
 requestAnimationFrame(cuadro);
 }
 </script>
