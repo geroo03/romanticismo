@@ -6,7 +6,7 @@ Dedicatoria web: fotos que aparecen al deslizar, música de fondo y un final con
 - `torbellino.js`: la escena 3D de toda la página (Three.js desde CDN). Sin WebGL se ve la versión en 2D.
 - `mensaje.mp3`: mensaje de voz que se escucha en la carta final.
 - `fotos/`: imágenes en JPG.
-- `musica.mp3`: va en la raíz, al lado de `index.html`. Sin ese archivo la página funciona en silencio.
+- Canción: se escucha desde el video oficial de YouTube (`youtube` en `config.js`). Con `youtube: null` usa `musica.mp3`, en la raíz.
 
 ## Ver en local
 

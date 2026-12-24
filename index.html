@@ -44,7 +44,7 @@ body.u3{background:#5c0f2c}
 .u3 #rosa{--l:clamp(110px,34vw,150px);position:absolute;width:var(--l);left:calc(50% - var(--l)/2);top:calc(var(--cy,44svh) - var(--l)/2);filter:drop-shadow(0 6px 14px #3f081b)}
 .fin3 #ultima{opacity:0;pointer-events:none}
 html:has(body.u3){scroll-snap-type:y mandatory}
-.u3 #hero,.u3 #ultima,.u3 .parada{scroll-snap-align:start;scroll-snap-stop:always}
+.u3 #cancion,.u3 #hero,.u3 #ultima,.u3 .parada{scroll-snap-align:start;scroll-snap-stop:always}
 .parada{position:absolute;left:0;width:1px;height:1px}
 #pista{position:fixed;left:0;right:0;bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));display:grid;justify-items:center;gap:2px;color:var(--paper);font-size:25px;text-shadow:0 2px 12px #3f081b,0 0 4px #3f081b;pointer-events:none;opacity:0;transition:opacity .5s}
 #pista.si{opacity:1}
@@ -79,6 +79,15 @@ html:has(body.u3){scroll-snap-type:y mandatory}
 <div id="pista" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg><span></span></div>
 
 <style>
+#cancion{position:relative;height:100svh;display:grid;align-content:center;justify-items:center;gap:clamp(10px,2svh,20px);padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));text-align:center}
+#cancion[hidden]{display:none}
+body.puerta #cancion{visibility:hidden}
+.u3 #cancion{color:var(--paper);text-shadow:0 2px 14px #3f081b}
+#cancion h2{font-size:clamp(28px,8.5vw,44px)}
+#cancion p{font-size:23px;line-height:1.15}
+#video{width:min(100%,520px,max(356px,78svh));height:auto;aspect-ratio:16/9;min-height:200px;background:var(--paper);padding:8px;border-radius:6px;box-shadow:0 14px 34px #3f081b99}
+#video iframe{display:block;width:100%;height:100%;border:0;border-radius:2px}
+#cancion .pill{background:var(--paper);color:var(--red);box-shadow:0 8px 20px #4a0d2266}
 #hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:max(clamp(64px,9svh,84px),calc(env(safe-area-inset-top) + 56px)) 24px 0}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hero>div{position:relative;display:grid;gap:clamp(8px,1.6svh,16px);justify-items:center}
@@ -90,6 +99,7 @@ html:has(body.u3){scroll-snap-type:y mandatory}
 #hero .pill{background:var(--paper);color:var(--red);box-shadow:0 8px 20px #4a0d2266;margin-top:6px}
 #hero p{max-width:20em}
 </style>
+<section id="cancion" hidden><h2 id="yt"></h2><div id="video"><div id="tele"></div></div><p id="ya"></p><button class="pill" id="seguir"></button></section>
 <header id="hero">
   <canvas id="ramo" aria-hidden="true"></canvas>
   <div>
@@ -428,10 +438,31 @@ $('#zoom').onclick=()=>{$('#zoom').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').hidden=true});
 
 /* ---------- Música: el navegador solo la permite después de un toque ---------- */
-const au=new Audio();let quiere=true;
-au.loop=true;au.preload='auto';au.src=C.musica+(C.inicio?'#t='+C.inicio:'');
+/* Con C.youtube suena el video oficial en su propio reproductor; si no, el mp3 */
+const YT=C.youtube&&location.protocol!=='file:'?C.youtube:null;
+let quiere=true,tele=null,lista=false,andando=false,pedida=false,mia=false,vol=C.volumen;
+const au=YT?{
+  get paused(){return !andando},
+  play(){pedida=true;if(lista)tele.playVideo();return Promise.resolve()},
+  pause(){pedida=false;if(lista&&andando){mia=true;tele.pauseVideo()}},
+  set volume(v){vol=v;if(lista)tele.setVolume(v*100)}
+}:new Audio();
+if(YT){
+  $('#cancion').hidden=false;put('#yt',YT.titulo);put('#ya',YT.ayuda);$('#seguir').textContent=YT.boton;
+  const sinVideo=()=>{const v=scrollY>=$('#cancion').offsetHeight*.5;$('#cancion').hidden=true;andando=lista=false;$('#son').hidden=true;if(!v)scrollTo(0,0);lienzos()};
+  window.onYouTubeIframeAPIReady=()=>{tele=new window.YT.Player('tele',{host:'https://www.youtube-nocookie.com',videoId:YT.video,
+    playerVars:{start:C.inicio||0,playsinline:1,rel:0,origin:location.origin},
+    events:{onReady(){lista=true;tele.setVolume(vol*100);if(pedida)tele.playVideo()},
+      onError:sinVideo,
+      onStateChange(e){
+        if(e.data===1){andando=true;$('#ya').style.visibility='hidden';mia=false;$('#son').hidden=false;quiere=true;boton()}
+        else if(e.data===2){andando=false;if(!mia&&!document.hidden){quiere=false;boton()}mia=false}
+        else if(e.data===0){andando=false;tele.seekTo(C.inicio||0,true);tele.playVideo()}}}})};
+  const j=document.createElement('script');j.src='https://www.youtube.com/iframe_api';j.onerror=sinVideo;document.head.append(j);
+  $('#seguir').onclick=()=>{document.body.classList.remove('lock');$('#hero').scrollIntoView({behavior:quiet?'auto':'smooth'})};
+}else{au.loop=true;au.preload='auto';au.src=C.musica+(C.inicio?'#t='+C.inicio:'')}
 const boton=()=>$('#son').setAttribute('aria-pressed',String(quiere));
-const sonar=()=>au.play().then(()=>{$('#son').hidden=false}).catch(()=>{});
+const sonar=()=>au.play().then(()=>{if(!YT)$('#son').hidden=false}).catch(()=>{});
 $('#son').onclick=()=>{quiere=!quiere;quiere?sonar():au.pause();boton()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)callar();if($('#son').hidden)return;document.hidden?au.pause():quiere&&sonar()});
 /* Mensaje de voz sobre la foto de la carta. La música se pausa mientras habla (en iPhone no se puede bajar el volumen) */
@@ -454,9 +485,9 @@ $('#puerta form').onsubmit=e=>{
   e.preventDefault();const f=e.currentTarget;
   if(E.clave&&!limpio($('#clave').value).split(/\s+/).includes(limpio(E.clave))){
     $('#pe').textContent=E.error;f.classList.remove('no');void f.offsetWidth;f.classList.add('no');$('#clave').focus();return}
-  au.volume=0;sonar();
+  document.body.classList.remove('puerta');au.volume=0;sonar();
   const s=performance.now(),id=setInterval(()=>{const k=clamp((performance.now()-s)/2500);au.volume=k*C.volumen;if(k>=1)clearInterval(id)},60);
-  $('#clave').blur();document.body.classList.remove('puerta');scrollTo(0,0);$('#empezar').focus({preventScroll:true});
+  $('#clave').blur();scrollTo(0,0);($('#cancion').hidden?$('#empezar'):$('#seguir')).focus({preventScroll:true});
 };
 $('#empezar').onclick=()=>{
   document.body.classList.remove('lock');

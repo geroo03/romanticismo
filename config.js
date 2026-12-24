@@ -15,6 +15,14 @@ const CONFIG = {
   nombre: "vos Iara <3",
   bajada: "Guardé nuestros momentos en un solo lugar. Deslizá despacio.",
 
+  // La canción, desde el video oficial de YouTube. Con youtube: null usa el mp3 de abajo
+  youtube: {
+    video: "icJWvnwZh6U", // Tan Biónica - Beautiful (lo que va después de "v=" en el link)
+    titulo: "Nuestra canción",
+    ayuda: "Si no arranca sola, tocá play",
+    boton: "Seguir",
+  },
+
   // Dejá el mp3 al lado de index.html con este nombre
   musica: "musica.mp3",
   inicio: 0, // segundo en el que arranca la canción
