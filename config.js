@@ -17,7 +17,7 @@ const CONFIG = {
 
   // La canción, desde el video oficial de YouTube. Con youtube: null usa el mp3 de abajo
   youtube: {
-    video: "icJWvnwZh6U", // Tan Biónica - Beautiful (lo que va después de "v=" en el link)
+    video: "Vd2VpTH6LqU", // Tan Biónica - Beautiful, canal oficial. El de Vevo (icJWvnwZh6U) no se puede usar en vercel.app (lo que va después de "v=" en el link)
     titulo: "Nuestra canción",
     ayuda: "Si no arranca sola, tocá play",
     boton: "Seguir",

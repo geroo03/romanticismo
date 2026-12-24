@@ -14,7 +14,7 @@ Dedicatoria web: fotos que aparecen al deslizar, música de fondo y un final con
 
 ## Publicar
 
-    npx vercel --prod
+Cada push a `main` se publica solo en https://para-iara.vercel.app y en GitHub Pages.
 
 ## Flores amarillas
 
