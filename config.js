@@ -25,7 +25,7 @@ const CONFIG = {
 
   // Dejá el mp3 al lado de index.html con este nombre
   musica: "musica.mp3",
-  inicio: 0, // segundo en el que arranca la canción
+  inicio: 5, // segundo en el que arranca la canción
   volumen: 0.7,
 
   // La foto protagonista: va en la portada y en la carta final
