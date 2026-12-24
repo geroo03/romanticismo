@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Una rosa por cada recuerdo</title>
+<meta name="claude:search" content="Dedicatoria romántica interactiva. Al deslizar, las fotos aparecen colgadas de una enredadera de rosas con música de fondo; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6b3c0">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--wine:#4a0d22;--blush:#f6b3c0;--red:#c8102e;--paper:#fff8f4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blush);color:var(--wine);font:500 24px/1.3 Caveat,"Segoe Print",cursive;overflow-x:clip}
+body.lock{overflow:hidden}
+h1,h2{font:400 clamp(40px,9vw,76px)/1.05 "Yeseva One",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.pill{font:400 19px/1 "Yeseva One",Georgia,serif;background:var(--red);color:#fff;border-radius:99px;padding:18px 34px;min-height:52px;transition:transform .2s}
+.pill:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="lock">
+<canvas id="c" aria-hidden="true"></canvas>
+
+<style>
+#hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:clamp(28px,6svh,64px) 24px 0}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hero>div{position:relative;display:grid;gap:clamp(8px,1.6svh,16px);justify-items:center}
+#tapa{position:relative;margin:clamp(20px,4svh,40px) 0 0;background:var(--paper);padding:10px 10px 0;border-radius:3px;box-shadow:0 18px 40px #4a0d2277;transform:rotate(-2.5deg)}
+#tapa img{display:block;width:min(74vw,46svh,460px);aspect-ratio:1;object-fit:cover;border-radius:2px}
+#tapa figcaption{padding:10px 4px 12px;font-size:clamp(22px,6vw,29px);line-height:1}
+#hero #tapa canvas{inset:auto;left:50%;top:-44px;width:190px;height:88px;margin-left:-95px}
+#hero .pill{background:var(--paper);color:var(--red);box-shadow:0 8px 20px #4a0d2266;margin-top:6px}
+#hero p{max-width:20em}
+</style>
+<header id="hero">
+  <canvas id="ramo" aria-hidden="true"></canvas>
+  <div>
+    <h1 id="titulo"></h1>
+    <p id="bajada"></p>
+    <figure id="tapa"><img alt=""><canvas width="380" height="176" aria-hidden="true"></canvas><figcaption></figcaption></figure>
+    <button class="pill" id="empezar">Empezar</button>
+  </div>
+</header>
+
+<style>
+#viaje{position:relative}
+#stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.foto{position:absolute;left:0;top:0;margin:0;background:var(--paper);padding:10px 10px 0;border-radius:3px;box-shadow:0 14px 30px #4a0d2255;transform-origin:50% 0;will-change:transform;visibility:hidden}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#f3d5da}
+.foto figcaption{height:58px;display:grid;place-items:center;text-align:center;font-size:clamp(20px,5.6vw,27px);line-height:1;color:var(--wine)}
+</style>
+<main id="viaje"><div id="stage"></div></main>
+
+<style>
+#ultima{position:relative;height:100svh;min-height:520px;display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;color:var(--paper);padding:24px}
+#rosa{width:min(62vw,300px);aspect-ratio:1;padding:0;border-radius:50%;animation:late 1.8s ease-in-out infinite}
+#rosa canvas{width:100%;height:100%;display:block}
+#ultima p{font-size:30px}
+@keyframes late{0%,100%{transform:scale(1)}14%{transform:scale(1.07)}28%{transform:scale(1)}42%{transform:scale(1.05)}60%{transform:scale(1)}}
+</style>
+<section id="ultima">
+  <h2 id="tf"></h2>
+  <button id="rosa" aria-label="Abrir la última flor"><canvas width="600" height="600"></canvas></button>
+  <p id="af"></p>
+</section>
+
+<style>
+#fin{position:fixed;inset:0;z-index:5;overflow:hidden}
+#fin[hidden]{display:none}
+#fin>canvas{position:absolute;inset:0;width:100%;height:100%}
+.mini{position:absolute;padding:5px;background:var(--paper);border-radius:3px;box-shadow:0 8px 20px #2a0512aa;transition:transform 1.1s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.mini img{display:block;width:100%;height:100%;object-fit:cover}
+#carta{position:absolute;left:50%;top:50%;width:min(78vw,400px);background:var(--paper);color:var(--wine);padding:26px 24px 20px;text-align:center;border-radius:4px;box-shadow:0 16px 40px #2a0512bb;display:grid;gap:12px;justify-items:center;transform:translate(-50%,-50%) scale(0);transition:transform .9s cubic-bezier(.2,1.3,.4,1)}
+#fin.on #carta{transform:translate(-50%,-50%) scale(1)}
+#carta img{width:100%;height:min(26svh,240px);object-fit:cover;object-position:50% 32%;border-radius:2px}
+#cf{font-size:28px}
+#carta strong{font:400 clamp(38px,10vw,54px)/1.05 "Yeseva One",Georgia,serif;color:var(--red)}
+#volver{font-size:21px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 12px}
+@media(max-height:700px){#carta{padding:16px 18px 6px;gap:6px}#carta img{height:19svh}}
+#carta :focus-visible{outline-color:var(--red)}
+#zoom{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#2a0512e6;padding:20px;width:100%}
+#zoom[hidden]{display:none}
+#zoom img{max-width:100%;max-height:86svh;border:10px solid var(--paper);border-radius:3px}
+#son{position:fixed;z-index:9;right:14px;top:14px;width:48px;height:48px;border-radius:50%;background:var(--paper);color:var(--wine);display:grid;place-items:center;padding:0;box-shadow:0 4px 12px #4a0d2244}
+#son[hidden]{display:none}
+#son svg{width:22px}
+#son[aria-pressed=false] .onda{display:none}
+#son[aria-pressed=true] .cruz{display:none}
+</style>
+<div id="fin" hidden role="dialog" aria-label="Carta final">
+  <canvas aria-hidden="true"></canvas>
+  <div id="minis"></div>
+  <div id="carta"><img alt=""><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="volver">Volver a ver las fotos</button></div>
+</div>
+<button id="zoom" hidden aria-label="Cerrar foto"><img alt=""></button>
+<button id="son" hidden aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cruz" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), C=CONFIG, N=C.fotos.length, TAU=Math.PI*2;
+const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, soft=t=>t*t*(3-2*t);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const put=(s,t)=>{const e=$(s);e.textContent=t||'';e.hidden=!t};
+put('#titulo','Para '+C.nombre);put('#bajada',C.bajada);put('#tf',C.tituloFinal);put('#af',C.ayudaFinal);
+put('#ct',C.carta);put('#cc',C.cierre);put('#cf',C.firma);
+for(const e of [$('#tapa img'),$('#carta img')]){e.src=C.destacada.src;e.alt=C.destacada.texto}
+$('#tapa figcaption').textContent=C.destacada.texto;
+
+/* ---------- Dibujo de rosas: se pintan una vez y se reutilizan como sprites ---------- */
+function pintarRosa(g,R,[osc,med,cla]){
+  const n=26;
+  for(let k=0;k<n;k++){
+    const f=1-k/n, a=k*2.399963, d=R*.47*f, s=R*(.5*f+.1);
+    g.save();g.rotate(a);g.translate(d,0);
+    const q=g.createRadialGradient(-s*.55,0,s*.1,-s*.1,0,s*1.12);
+    q.addColorStop(0,osc);q.addColorStop(.62,med);q.addColorStop(1,cla);
+    g.shadowColor='rgba(40,0,14,.5)';g.shadowBlur=R*.07;g.fillStyle=q;
+    g.beginPath();g.moveTo(-s*.8,0);
+    g.bezierCurveTo(-s*.7,-s*1.05,s*.55,-s*1.2,s*.93,-s*.35);
+    g.quadraticCurveTo(s*1.06,0,s*.93,s*.35);
+    g.bezierCurveTo(s*.55,s*1.2,-s*.7,s*1.05,-s*.8,0);g.fill();g.restore();
+  }
+  g.strokeStyle=osc;g.lineWidth=R*.025;g.lineCap='round';g.beginPath();
+  for(let t=0;t<11;t+=.2){const r=R*.013*t;g.lineTo(Math.cos(t)*r,Math.sin(t)*r)}g.stroke();
+}
+function hoja(g,L){
+  const q=g.createLinearGradient(0,-L*.3,0,L*.3);q.addColorStop(0,'#5f9a4e');q.addColorStop(.5,'#3d7a3f');q.addColorStop(.51,'#2c6133');q.addColorStop(1,'#24522c');
+  g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(L*.3,-L*.42,L*.75,-L*.3,L,0);g.bezierCurveTo(L*.75,L*.3,L*.3,L*.42,0,0);g.fill();
+}
+const sprite=(s,f)=>{const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.translate(s/2,s/2);f(g,s/2);return c};
+const TONOS=[['#5c0014','#b80d2a','#ea3a50'],['#48000f','#930a22','#c9203a'],['#a32447','#e2577a','#ffa3b5'],['#6e0a1e','#cf1f3a','#ff6a74'],['#c06a72','#f5b9ba','#fff0ea']];
+const ROSAS=TONOS.map(t=>sprite(256,(g,r)=>pintarRosa(g,r*.95,t)));
+const HOJA=sprite(128,(g,r)=>{g.translate(-r,0);hoja(g,r*2)});
+const PETALOS=TONOS.map(t=>sprite(64,(g,r)=>{const q=g.createLinearGradient(-r,0,r,0);q.addColorStop(0,t[0]);q.addColorStop(.5,t[1]);q.addColorStop(1,t[2]);g.fillStyle=q;g.beginPath();g.moveTo(-r*.8,0);g.bezierCurveTo(-r*.4,-r,r,-r*.9,r*.8,0);g.bezierCurveTo(r,r*.9,-r*.4,r,-r*.8,0);g.fill()}));
+const tono=()=>{const r=Math.random();return r<.36?0:r<.6?1:r<.78?3:r<.93?2:4};
+const spr=(g,im,x,y,s,a=0,sy=1)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(1,sy);g.drawImage(im,-s/2,-s/2,s,s);g.restore()};
+{const g=$('#rosa canvas').getContext('2d');g.translate(300,300);
+ for(let i=0;i<5;i++){g.save();g.rotate(i*TAU/5+.3);g.translate(150,0);hoja(g,140);g.restore()}
+ pintarRosa(g,240,TONOS[0])}
+
+{const g=$('#tapa canvas').getContext('2d');spr(g,HOJA,45,100,95,2.9);spr(g,HOJA,335,100,95,.25);spr(g,ROSAS[2],105,96,112,1);spr(g,ROSAS[1],272,96,108,2);spr(g,ROSAS[0],190,88,152,0)}
+
+/* ---------- Fotos ---------- */
+const provisoria=i=>{const c=document.createElement('canvas');c.width=640;c.height=800;const g=c.getContext('2d');
+  const [a,b]=[['#ffd9c7','#ee8f9f'],['#fbd0dc','#c8577a'],['#ffe3cf','#e0707c']][i%3];
+  const q=g.createLinearGradient(0,0,0,800);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,640,800);
+  spr(g,HOJA,190,430,210,2.7);spr(g,HOJA,450,430,210,.4);spr(g,ROSAS[i%5],320,370,320,i);
+  g.fillStyle='#4a0d22';g.font='54px "Yeseva One",Georgia,serif';g.textAlign='center';g.fillText('Foto '+(i+1),320,680);return c.toDataURL('image/jpeg',.85)};
+const fotos=C.fotos.map((f,i)=>{
+  const el=document.createElement('figure'),im=new Image(),cap=document.createElement('figcaption');
+  el.className='foto';im.alt=f.texto||'Foto '+(i+1);cap.textContent=f.texto||'';el.append(im,cap);$('#stage').append(el);
+  const o={el,im,r:1.25,w:0,h:0};
+  im.onload=()=>{o.r=clamp(im.naturalHeight/im.naturalWidth,.7,1.4);medir()};
+  im.onerror=()=>{im.onerror=null;im.src=provisoria(i)};
+  return o});
+
+/* ---------- Medidas ---------- */
+const cv=$('#c'),g=cv.getContext('2d');let W,H,D,S,TOP;
+const ajustar=(c,w,h)=>{c.width=w*D;c.height=h*D;const x=c.getContext('2d');x.setTransform(D,0,0,D,0,0);return x};
+function medir(){
+  W=innerWidth;H=$('#stage').clientHeight;S=Math.min(W*.86,480);TOP=Math.max(70,H*.13);let alto=0;
+  for(const f of fotos){
+    const w=Math.min(W*.74,390),max=H-TOP-150;let iw=w-20,ih=iw*f.r;if(ih>max){ih=max;iw=ih/f.r}
+    f.w=iw+20;f.h=ih+68;f.el.style.width=f.w+'px';f.im.style.height=ih+'px';alto=Math.max(alto,f.h);
+  }
+  TOP=Math.max(TOP,(H-alto)/2-6); // centra la foto más alta
+}
+let antW=0;
+function lienzos(){
+  D=Math.min(devicePixelRatio||1,2);medir();
+  if(W===antW&&Math.abs(cv.height/D-innerHeight)<130)return; // la barra del navegador móvil no redibuja todo
+  antW=W;$('#viaje').style.height=(N+.9)*95+'svh';ajustar(cv,W,innerHeight);
+  const r=$('#ramo'),h=$('#hero').clientHeight,x=ajustar(r,W,h),paso=W<600?50:74,L=[];
+  const borde=u=>h*(.66-.13*Math.pow(Math.abs(u-.5)*2,1.6));
+  for(let y=h*.48;y<h+paso;y+=paso*.62)for(let u=-paso;u<W+paso;u+=paso){
+    const px=u+rnd(-.3,.3)*paso,py=y+rnd(-.25,.25)*paso;if(py>borde(px/W))L.push([px,py])}
+  for(let u=0;u<=W;u+=paso*.55)spr(x,HOJA,u,borde(u/W)+paso*.1,paso*rnd(1.3,1.9),-Math.PI/2+rnd(-.8,.8));
+  for(const [px,py] of L)spr(x,ROSAS[tono()],px,py,paso*rnd(1.35,1.9),rnd(0,TAU));
+  if(!$('#fin').hidden)abrirFinal(true);
+}
+
+/* ---------- Pétalos que caen ---------- */
+const petalo=(y)=>({x:rnd(0,1),y:y??rnd(0,1),s:rnd(9,20),v:rnd(.045,.1),a:rnd(0,TAU),w:rnd(-1.5,1.5),k:tono(),f:rnd(0,TAU)});
+const caen=Array.from({length:quiet?0:22},()=>petalo());
+function lluvia(g,dt,t,h){for(const p of caen){p.y+=p.v*dt;p.a+=p.w*dt;if(p.y>1.05)Object.assign(p,petalo(-.05));
+  spr(g,PETALOS[p.k],p.x*W+Math.sin(t+p.f)*26,p.y*h,p.s,p.a,.35+.65*Math.abs(Math.sin(t*1.3+p.f)))}}
+
+/* ---------- Enredadera: crece con el scroll y de ella cuelgan las fotos ---------- */
+const COL=[[246,179,192],[222,96,122],[74,13,34]];
+let p=-1,pv=0,giro=0;
+const vy=u=>TOP+Math.cos(u*TAU)*13+Math.sin(u*2.1)*7;
+function enredadera(y0,t){
+  const X=u=>W/2+(u-p)*S,a=Math.max(-.9,p-W/S/2-.3),b=Math.min(N-.45,p+.75);if(b<=a)return;
+  g.save();g.translate(0,y0);g.lineCap=g.lineJoin='round';
+  for(const [c,w,dy] of [['#24522c',7,1],['#4f8a45',3,-1]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let u=a;u<=b;u+=.03)g.lineTo(X(u),vy(u)+dy);g.stroke()}
+  for(let k=Math.ceil(a*7);k/7<b;k++){const u=k/7,m=clamp((b-u)*5);spr(g,HOJA,X(u)+(k%2?6:-6),vy(u)+(k%2?14:-14)*m,38*m,(k%2?1:-1)*(.9+.12*Math.sin(t+k)))}
+  for(let i=0;i<N;i++){const m=soft(clamp((p+.75-i)*2.2));if(m<=0||i<a-.3)continue;
+    const x=X(i),y=vy(i);
+    spr(g,ROSAS[(i+2)%5],x-34,y-3,50*m,i+m);spr(g,ROSAS[(i+1)%4],x+33,y-1,44*m,i*2-m);spr(g,ROSAS[i%2*3],x,y-4,68*m,i-m*1.5)}
+  g.restore();
+}
+function colgar(t){
+  fotos.forEach((f,i)=>{const d=i-p,m=soft(clamp((.75-d)*2)),x=W/2+d*S;
+    const ver=m>0&&Math.abs(d)<W/S/2+.8;f.el.style.visibility=ver?'visible':'hidden';if(!ver)return;
+    const r=(i%2?1.4:-1.4)+giro+(quiet?0:Math.sin(t*.9+i)*.8);
+    f.el.style.transform=`translate(${x-f.w/2}px,${vy(i)+10}px) rotate(${r}deg) scale(${mix(.25,1,m)})`;f.el.style.opacity=m});
+}
+/* cada foto descansa un momento en el centro antes de pasar a la siguiente */
+function destino(){const v=$('#viaje'),q=clamp((scrollY-v.offsetTop+H*.35)/(v.offsetHeight-H*.95))*(N-.1)-.9;
+  if(q>=N-1)return N-1;const i=Math.floor(q);return i+soft(clamp((q-i-.12)/.76))}
+
+let ult=0;
+function cuadro(ms){
+  requestAnimationFrame(cuadro);
+  const t=ms/1000,dt=Math.min(.05,t-ult);ult=t;
+  if(!$('#fin').hidden)return pintarFinal(ms,dt,t);
+  const n=quiet?destino():mix(p,destino(),1-Math.exp(-dt*7));
+  pv=dt?(n-p)/dt:0;p=n;giro=mix(giro,quiet?0:clamp(pv*7,-11,11),1-Math.exp(-dt*5));
+  const a=clamp(scrollY/($('#ultima').offsetTop-H*.25))*2,i=Math.min(1,a|0);
+  document.body.style.background=`rgb(${COL[i].map((v,k)=>Math.round(mix(v,COL[i+1][k],a-i)))})`;
+  g.clearRect(0,0,W,innerHeight+99);lluvia(g,dt,t,innerHeight);
+  const y0=$('#stage').getBoundingClientRect().top;
+  if(y0<H&&y0>-H)enredadera(y0,t);
+  colgar(t);
+}
+
+/* ---------- Final: explosión de rosas, fotos y carta ---------- */
+const fin=$('#fin'),fc=$('#fin>canvas');let fg,vuelo=[],chispas=[],capa,cg,t0=0,ox,oy;
+function acomodar(){
+  const h=innerHeight,alto=h>W,mitad=[[],[]],M=$('#minis');
+  M.replaceChildren();
+  const carta=$('#carta'),cw=carta.offsetWidth,ch=carta.offsetHeight;
+  fotos.slice(0,12).forEach((f,i)=>mitad[i%2].push(f));
+  mitad.forEach((fs,m)=>{
+    if(!fs.length)return;
+    const z=alto?{x:10,y:m?(h+ch)/2+8:10,w:W-(m?20:78),h:(h-ch)/2-18}:{x:m?(W+cw)/2+14:14,y:m?64:14,w:(W-cw)/2-28,h:h-(m?78:28)};
+    let best={s:0};for(let c=1;c<=fs.length;c++){const r=Math.ceil(fs.length/c),s=Math.min(z.w/c,z.h/r/1.22);if(s>best.s)best={s,c,r}}
+    const {s,c,r}=best,w=Math.min(s*.9,270);
+    fs.forEach((f,k)=>{const fila=k/c|0,enFila=Math.min(c,fs.length-fila*c),b=document.createElement('button'),im=new Image();
+      im.src=f.im.src;im.alt=f.im.alt;b.className='mini';b.append(im);
+      const x=z.x+z.w*(k%c+.5)/enFila,y=z.y+z.h*(fila+.5)/r,hh=w*1.22;
+      b.style.cssText=`width:${w}px;height:${hh}px;left:${x-w/2}px;top:${y-hh/2}px;opacity:0;transform:translate(${ox-x}px,${oy-y}px) scale(.1) rotate(${rnd(-200,200)}deg);transition-delay:${1000+(k*2+m)*170}ms`;
+      b.onclick=()=>{$('#zoom img').src=im.src;$('#zoom img').alt=im.alt;$('#zoom').hidden=false;$('#zoom').focus()};
+      M.append(b);b.getBoundingClientRect();b.style.opacity=1;b.style.transform=`rotate(${rnd(-7,7)}deg)`});
+  });
+}
+function abrirFinal(re){
+  const r=$('#rosa').getBoundingClientRect(),h=innerHeight;
+  if(!re){ox=r.left+r.width/2;oy=r.top+r.height/2}
+  fin.hidden=false;document.body.classList.add('lock');fg=ajustar(fc,W,h);
+  capa=document.createElement('canvas');cg=ajustar(capa,W,h);
+  const paso=W<600?56:82;vuelo=[];
+  for(let y=-paso*.2;y<h+paso;y+=paso*.8)for(let x=-paso*.2;x<W+paso;x+=paso){
+    const tx=x+rnd(-.3,.3)*paso,ty=y+rnd(-.3,.3)*paso,d=Math.hypot(tx-ox,ty-oy);
+    vuelo.push({tx,ty,d,s:paso*rnd(1.5,2.1),a:rnd(0,TAU),g:rnd(-4,4),k:tono(),t:d*1.15+rnd(0,320),hoja:Math.random()<.13})}
+  vuelo.sort((a,b)=>b.d-a.d);
+  t0=re||quiet?-1e6:performance.now();
+  if(!re&&!quiet)estallar(ox,oy,70);
+  requestAnimationFrame(()=>{fin.classList.add('on');acomodar()});
+  $('#carta').style.transitionDelay=quiet?'0s':'1.3s';
+}
+function estallar(x,y,n){if(chispas.length<260)for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(120,720);chispas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,s:rnd(12,28),a,w:rnd(-7,7),k:tono(),f:rnd(0,9),rosa:Math.random()<.25})}}
+function pintarFinal(ms,dt,t){
+  const h=innerHeight;fg.clearRect(0,0,W,h);
+  fg.globalAlpha=clamp((ms-t0)/900);fg.fillStyle='#4a0d22';fg.fillRect(0,0,W,h);fg.globalAlpha=1;
+  if(vuelo.length){
+    let listo=true;
+    for(const r of vuelo){const u=clamp((ms-t0-r.t)/950);if(u<1)listo=false;if(u<=0)continue;
+      const e=1-Math.pow(1-u,3),z=u<1?e*(1+.35*Math.sin(u*Math.PI)):1;
+      if(r.hoja)spr(fg,HOJA,mix(ox,r.tx,e)+r.s*.4,mix(oy,r.ty,e)-r.s*.3,r.s*z,r.a);
+      spr(fg,ROSAS[r.k],mix(ox,r.tx,e),mix(oy,r.ty,e)-Math.sin(u*Math.PI)*60,r.s*z,r.a+(1-e)*r.g)}
+    if(listo){cg.fillStyle='#4a0d22';cg.fillRect(0,0,W,h);
+      for(const r of vuelo){if(r.hoja)spr(cg,HOJA,r.tx+r.s*.4,r.ty-r.s*.3,r.s,r.a);spr(cg,ROSAS[r.k],r.tx,r.ty,r.s,r.a)}vuelo=[]}
+  }else fg.drawImage(capa,0,0,W,h);
+  lluvia(fg,dt,t,h);
+  chispas=chispas.filter(c=>c.y<h+60);
+  for(const c of chispas){c.vx*=1-1.2*dt;c.vy=c.vy*(1-1.2*dt)+520*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.w*dt;
+    c.rosa?spr(fg,ROSAS[c.k],c.x,c.y,c.s*2.2,c.a):spr(fg,PETALOS[c.k],c.x,c.y,c.s,c.a,.4+.6*Math.abs(Math.sin(t*4+c.f)))}
+}
+$('#rosa').onclick=()=>abrirFinal(false);
+fc.onclick=e=>{if(!quiet)estallar(e.clientX,e.clientY,26)};
+$('#volver').onclick=()=>{fin.hidden=true;fin.classList.remove('on');chispas=[];document.body.classList.remove('lock');scrollTo({top:$('#viaje').offsetTop,behavior:'instant'})};
+$('#zoom').onclick=()=>{$('#zoom').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').hidden=true});
+
+/* ---------- Música: el navegador solo la permite después de un toque ---------- */
+const au=new Audio();let quiere=true;
+au.loop=true;au.preload='auto';au.src=C.musica+(C.inicio?'#t='+C.inicio:'');
+const boton=()=>$('#son').setAttribute('aria-pressed',String(quiere));
+const sonar=()=>au.play().then(()=>{$('#son').hidden=false}).catch(()=>{});
+$('#son').onclick=()=>{quiere=!quiere;quiere?sonar():au.pause();boton()};
+document.addEventListener('visibilitychange',()=>{if($('#son').hidden)return;document.hidden?au.pause():quiere&&sonar()});
+$('#empezar').onclick=()=>{
+  document.body.classList.remove('lock');au.volume=0;sonar();
+  const s=performance.now(),id=setInterval(()=>{const k=clamp((performance.now()-s)/2500);au.volume=k*C.volumen;if(k>=1)clearInterval(id)},60);
+  const v=$('#viaje'); // inversa de destino(): deja la primera foto en el centro
+  scrollTo({top:v.offsetTop-H*.35+.95/(N-.1)*(v.offsetHeight-H*.95),behavior:quiet?'auto':'smooth'});
+};
+
+history.scrollRestoration='manual';scrollTo(0,0);
+lienzos();addEventListener('resize',lienzos);
+const cargar=()=>fotos.forEach((f,i)=>{f.im.src=C.fotos[i].src});
+Promise.race([document.fonts.load('54px "Yeseva One"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(cargar);
+requestAnimationFrame(cuadro);
+}
+</script>
+</body>
+</html>

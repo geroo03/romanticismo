@@ -1,0 +1,33 @@
+// Todo lo que se personaliza está acá. No hace falta tocar index.html.
+const CONFIG = {
+  // Portada: se lee "Para <nombre>"
+  nombre: "vos Iara <3",
+  bajada: "Guardé nuestros momentos en un solo lugar. Deslizá despacio.",
+
+  // Dejá el mp3 al lado de index.html con este nombre
+  musica: "musica.mp3",
+  inicio: 0, // segundo en el que arranca la canción
+  volumen: 0.7,
+
+  // La foto protagonista: va en la portada y en la carta final
+  destacada: { src: "fotos/3.jpg", texto: "Con vos, a todas las canchas" },
+
+  // Fotos en orden de aparición (entre 4 y 10). "texto" se escribe a mano debajo.
+  fotos: [
+    { src: "fotos/1.jpg", texto: "Nosotros y una canción de fondo" },
+    { src: "fotos/2.jpg", texto: "El mejor paisaje sos vos" },
+    { src: "fotos/4.jpg", texto: "Tus besos, siempre" },
+    { src: "fotos/5.jpg", texto: "Entre tanta gente, vos" },
+    { src: "fotos/6.jpg", texto: "Mi lugar es al lado tuyo" },
+    { src: "fotos/7.jpg", texto: "Y todas las que faltan" },
+  ],
+
+  // Antes del botón final
+  tituloFinal: "Falta la última flor",
+  ayudaFinal: "Tocá la rosa",
+
+  // Carta que aparece entre las rosas
+  carta: "Con todo lo lindo y todo lo difícil que tiene la vida, qué suerte cruzarla con vos.",
+  cierre: "Te amo",
+  firma: "Matías",
+};
