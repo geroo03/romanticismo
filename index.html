@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Una rosa por cada recuerdo</title>
-<meta name="claude:search" content="Dedicatoria romántica interactiva. Al deslizar, las fotos aparecen colgadas de una enredadera de rosas con música de fondo; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
+<meta name="claude:search" content="Dedicatoria romántica interactiva. Se entra escribiendo un nombre, y ahí empieza la música. Al deslizar, las fotos aparecen colgadas de una enredadera de rosas ; al final, un botón con forma de rosa llena la pantalla de rosas, fotos y una carta. Carrusel de fotos, regalo digital, página de amor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f6b3c0">
@@ -24,15 +24,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="lock">
+<body class="lock puerta">
 <canvas id="c" aria-hidden="true"></canvas>
 
 <style>
-#hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:clamp(28px,6svh,64px) 24px 0}
+#hero{position:relative;height:100svh;min-height:520px;overflow:hidden;text-align:center;padding:clamp(68px,9svh,84px) 24px 0}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hero>div{position:relative;display:grid;gap:clamp(8px,1.6svh,16px);justify-items:center}
 #tapa{position:relative;margin:clamp(20px,4svh,40px) 0 0;background:var(--paper);padding:10px 10px 0;border-radius:3px;box-shadow:0 18px 40px #4a0d2277;transform:rotate(-2.5deg)}
 #tapa img{display:block;width:min(74vw,46svh,460px);aspect-ratio:1;object-fit:cover;border-radius:2px}
+@media(max-height:700px){#tapa img{width:min(74vw,38svh)}}
 #tapa figcaption{padding:10px 4px 12px;font-size:clamp(22px,6vw,29px);line-height:1}
 #hero #tapa canvas{inset:auto;left:50%;top:-44px;width:190px;height:88px;margin-left:-95px}
 #hero .pill{background:var(--paper);color:var(--red);box-shadow:0 8px 20px #4a0d2266;margin-top:6px}
@@ -47,6 +48,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     <button class="pill" id="empezar">Empezar</button>
   </div>
 </header>
+
+<style>
+#puerta{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;overflow:auto}
+body:not(.puerta) #puerta{display:none}
+body.puerta #hero>div{visibility:hidden}
+body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
+@keyframes asoma{from{opacity:0;transform:translateY(24px)}}
+#puerta form{position:relative;width:min(100%,360px);background:var(--paper);padding:58px 26px 26px;border-radius:6px;box-shadow:0 18px 44px #4a0d2277;display:grid;gap:14px;justify-items:center;text-align:center;margin-top:40px}
+#puerta canvas{position:absolute;top:-50px;left:50%;width:100px;height:100px;margin-left:-50px}
+#puerta h2{font-size:clamp(30px,8.5vw,38px)}
+#puerta input{width:100%;height:54px;font:inherit;font-size:26px;text-align:center;color:var(--wine);background:#fff;border:2px solid #e2577a;border-radius:99px;padding:0 20px}
+#puerta input::placeholder{color:#9a5a6c}
+#puerta .pill{width:100%}
+#puerta :focus-visible{outline-color:var(--wine)}
+#pe{color:#a30d26;min-height:1.3em}
+#puerta form.no{animation:no .4s}
+@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+</style>
+<div id="puerta">
+  <form autocomplete="off">
+    <canvas width="200" height="200" aria-hidden="true"></canvas>
+    <h2 id="pt"></h2>
+    <p id="pa"></p>
+    <input id="clave" type="text" maxlength="40" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button class="pill" id="entrar" type="submit"></button>
+    <p id="pe" role="status"></p>
+  </form>
+</div>
 
 <style>
 #viaje{position:relative}
@@ -298,15 +327,27 @@ const boton=()=>$('#son').setAttribute('aria-pressed',String(quiere));
 const sonar=()=>au.play().then(()=>{$('#son').hidden=false}).catch(()=>{});
 $('#son').onclick=()=>{quiere=!quiere;quiere?sonar():au.pause();boton()};
 document.addEventListener('visibilitychange',()=>{if($('#son').hidden)return;document.hidden?au.pause():quiere&&sonar()});
-$('#empezar').onclick=()=>{
-  document.body.classList.remove('lock');au.volume=0;sonar();
+/* ---------- Entrada: el toque en "Entrar" es el que habilita la música ---------- */
+const E=C.entrada,limpio=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+put('#pt',E.titulo);put('#pa',E.ayuda);$('#entrar').textContent=E.boton;
+$('#clave').placeholder=E.campo;$('#clave').setAttribute('aria-label',E.campo);$('#clave').hidden=!E.clave;
+function rosaPuerta(){const g=$('#puerta canvas').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,200,200);g.translate(100,100);spr(g,HOJA,-62,30,90,2.8);spr(g,HOJA,62,30,90,.35);pintarRosa(g,84,TONOS[0])}
+$('#puerta form').onsubmit=e=>{
+  e.preventDefault();const f=e.currentTarget;
+  if(E.clave&&!limpio($('#clave').value).split(/\s+/).includes(limpio(E.clave))){
+    $('#pe').textContent=E.error;f.classList.remove('no');void f.offsetWidth;f.classList.add('no');$('#clave').focus();return}
+  au.volume=0;sonar();
   const s=performance.now(),id=setInterval(()=>{const k=clamp((performance.now()-s)/2500);au.volume=k*C.volumen;if(k>=1)clearInterval(id)},60);
+  $('#clave').blur();document.body.classList.remove('puerta');scrollTo(0,0);$('#empezar').focus({preventScroll:true});
+};
+$('#empezar').onclick=()=>{
+  document.body.classList.remove('lock');
   const v=$('#viaje'); // inversa de destino(): deja la primera foto en el centro
   scrollTo({top:v.offsetTop-H*.35+.95/(N-.1)*(v.offsetHeight-H*.95),behavior:quiet?'auto':'smooth'});
 };
 
 history.scrollRestoration='manual';scrollTo(0,0);
-const repintar=()=>{rosaFinal();rosasTapa();antW=0;lienzos()};
+const repintar=()=>{rosaFinal();rosasTapa();rosaPuerta();antW=0;lienzos()};
 repintar();addEventListener('resize',lienzos);
 // algunos navegadores vacían los canvas estáticos con la pestaña en segundo plano
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)repintar()});

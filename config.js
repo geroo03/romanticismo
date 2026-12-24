@@ -1,5 +1,16 @@
 // Todo lo que se personaliza está acá. No hace falta tocar index.html.
 const CONFIG = {
+  // Pantalla de entrada. Al tocar el botón arranca la música.
+  // No protege las fotos: es parte de la sorpresa. Con clave: "" queda solo el botón.
+  entrada: {
+    titulo: "Hay algo para vos",
+    ayuda: "Escribí tu nombre para entrar",
+    campo: "Tu nombre",
+    clave: "Iara", // no distingue mayúsculas ni acentos
+    boton: "Entrar",
+    error: "Mmm, esto es para otra persona",
+  },
+
   // Portada: se lee "Para <nombre>"
   nombre: "vos Iara <3",
   bajada: "Guardé nuestros momentos en un solo lugar. Deslizá despacio.",
