@@ -60,6 +60,19 @@ const CONFIG = {
 
   // Carta que aparece entre las rosas
   carta: "Con todo lo lindo y todo lo difícil que tiene la vida, qué suerte cruzarla con vos.",
+  // Cartitas extra: cada una va en un sobrecito al lado de "Abrir la carta" (hasta 2). Con [] no aparecen
+  cartitas: [
+    `Gasté
+Mi suerte al conocerte
+Pero bendito el día
+Me aceleras al verte esperando en la puerta
+Sabiendo que hoy eres mía`,
+    `Tanto tengo para darte
+Nunca he sentido algo parecido
+Es como un ángel
+Que vino a salvarme
+Nunca he sentido algo parecido`,
+  ],
   // Mensaje de voz: el botón va sobre la foto de la carta. Con src: "" no aparece
   voz: { src: "mensaje.mp3", boton: "Escuchame", sonando: "Matías..." },
   cierre: "Te amo",

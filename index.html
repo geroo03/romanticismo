@@ -166,9 +166,26 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 #fin[hidden]{display:none}
 #fin.t3{cursor:grab}
 #fin.t3>canvas,#fin.t3 #minis,#fin:not(.t3) #abrir{display:none}
-#abrir{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 12px));transform:translate(-50%,120px);opacity:0;background:var(--paper);color:var(--red);box-shadow:0 10px 26px #2a051299;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s;white-space:nowrap}
-#fin.lista #abrir{transform:translate(-50%,0);opacity:1}
-#fin.on #abrir{opacity:0;pointer-events:none}
+#fin:not(.t3) #pie{transform:none;opacity:1}
+#pie{position:absolute;left:0;right:0;bottom:max(26px,calc(env(safe-area-inset-bottom) + 12px));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,16px);pointer-events:none;transform:translateY(120px);opacity:0;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s}
+#pie>*{pointer-events:auto}
+#fin.lista #pie{transform:none;opacity:1}
+#fin.t3.on #pie{opacity:0;visibility:hidden}
+#abrir{background:var(--paper);color:var(--red);box-shadow:0 10px 26px #2a051299;white-space:nowrap;padding:18px clamp(18px,6vw,34px)}
+.sobre{width:58px;height:52px;padding:0;flex:none;filter:drop-shadow(0 6px 10px #2a051299);animation:mece 2.6s ease-in-out infinite}
+.sobre:nth-last-child(1){animation-delay:-1.3s}
+.sobre svg{display:block;width:100%;height:100%}
+.sobre.leida{animation:none}
+@keyframes mece{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+#nota{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;overflow:auto;background:#2a0512cc}
+#nota[hidden]{display:none}
+#hojita{position:relative;width:min(100%,380px);margin:54px 0 20px;padding:64px 26px 14px;text-align:center;color:var(--wine);background:var(--paper);border-radius:4px;box-shadow:0 16px 40px #2a0512bb;transform:rotate(-1.5deg);animation:abre .6s cubic-bezier(.2,1.3,.4,1)}
+#hojita:focus{outline:0}
+#hojita canvas{position:absolute;left:50%;top:-52px;width:112px;height:112px;margin-left:-56px}
+#nt{margin:0;font-size:clamp(25px,7.4vw,30px);line-height:1.32;white-space:pre-line;text-wrap:balance}
+#nc{font-size:21px;min-height:44px;padding:0 14px;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
+@media(orientation:landscape) and (max-height:520px){#nota{padding:8px}#hojita{width:min(100%,520px);margin:40px 0 0;padding:44px 24px 4px}#hojita canvas{width:84px;height:84px;margin-left:-42px;top:-42px}#nt{font-size:24px;line-height:1.2}#nc{margin-top:2px}}
+@keyframes abre{from{transform:rotate(-8deg) scale(.3);opacity:0}}
 #cerrar{font-size:21px;min-height:44px;padding:0 12px}
 #fin:not(.t3) #cerrar{display:none}
 #fin>canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -204,10 +221,11 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 </style>
 <div id="fin" hidden role="dialog" aria-label="Carta final">
   <canvas aria-hidden="true"></canvas>
-  <button class="pill" id="abrir"></button>
+  <div id="pie"><button class="pill" id="abrir"></button></div>
   <div id="minis"></div>
   <div id="carta" tabindex="-1"><div id="voz"><img alt=""><button id="oir" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/><path class="alto" d="M7 6h10v12H7z"/></svg><span></span></button></div><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
 </div>
+<div id="nota" hidden role="dialog" aria-modal="true" aria-label="Cartita"><div id="hojita" tabindex="-1"><canvas width="224" height="224" aria-hidden="true"></canvas><p id="nt"></p><button id="nc">Guardar la cartita</button></div></div>
 <button id="zoom" hidden aria-label="Cerrar foto"><img alt=""></button>
 <button id="son" hidden aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cruz" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 
@@ -436,13 +454,24 @@ function abrirTorbellino(){
   if(navigator.vibrate)navigator.vibrate([18,60,30]);
   vortice.abrir();return true}
 $('#abrir').textContent=C.botonCarta;
+/* Cartitas extra: un sobre por cada una, a los lados del botón */
+let sobreAbierto=null;
+function cerrarNota(){if($('#nota').hidden)return;$('#nota').hidden=true;sobreAbierto.focus({preventScroll:true})}
+(C.cartitas||[]).forEach((txt,i)=>{
+  const b=document.createElement('button');b.className='sobre';b.setAttribute('aria-label','Abrir cartita '+(i+1));
+  b.innerHTML='<svg viewBox="0 0 58 44" aria-hidden="true"><rect x="1" y="2" width="56" height="40" rx="4" fill="#fff8f4"/><path d="M2 40 23 21M56 40 35 21" stroke="#e8b9bf" stroke-width="1.6"/><path d="M2 4l24 21q3 2.6 6 0L56 4" fill="#fbe3e3" stroke="#e8b9bf" stroke-width="1.6"/><path d="M29 32c-9-6-8-12-4-12 2 0 3.400 1.300 4 2.800.6-1.500 2-2.800 4-2.800 4 0 5 6-4 12z" fill="#c8102e"/></svg>';
+  b.onclick=()=>{sobreAbierto=b;b.classList.add('leida');$('#nt').textContent=txt;
+    const g=$('#hojita canvas').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,224,224);g.translate(112,112);spr(g,HOJA,-66,34,96,2.8);spr(g,HOJA,66,34,96,.35);spr(g,ROSAS[i%2?2:0],0,0,184);
+    $('#nota').hidden=false;$('#nota').scrollTop=0;$('#hojita').focus({preventScroll:true})};
+  i%2?$('#pie').append(b):$('#pie').prepend(b)});
+$('#nota').onclick=e=>{if(e.target===$('#nota')||e.target===$('#nc'))cerrarNota()};
 $('#abrir').onclick=()=>{fin.classList.add('on');$('#carta').focus({preventScroll:true})};
 $('#cerrar').onclick=()=>{callar();fin.classList.remove('on')};
 $('#rosa').onclick=()=>abrirTorbellino()||abrirFinal(false);
 fc.onclick=e=>{if(!quiet)estallar(e.clientX,e.clientY,26)};
 $('#volver').onclick=()=>{callar();if(vortice)vortice.cerrar();fin.hidden=true;fin.classList.remove('on','t3','lista');chispas=[];document.body.classList.remove('lock','fin3');scrollTo({top:primeraFoto(),behavior:'instant'})};
 $('#zoom').onclick=()=>{$('#zoom').hidden=true};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#zoom').hidden=true;cerrarNota()}});
 
 /* ---------- Música: el navegador solo la permite después de un toque ---------- */
 /* Con C.youtube suena el video oficial en su propio reproductor; si no, el mp3 */
