@@ -71,7 +71,8 @@ html:has(body.u3){scroll-snap-type:y mandatory}
   .u3 #ultima h2{top:14px;font-size:32px}.u3 #ultima p{bottom:10px}
   .u3 #rosa{--l:92px}
   #fin #carta{width:min(86vw,560px);grid-template-columns:auto 1fr;column-gap:18px}
-  #fin #carta img{grid-row:1/6;width:34svh;height:62svh}
+  #fin #voz{grid-row:1/6;width:max(170px,40svh)}
+  #fin #carta img{height:62svh}
 }
 </style>
 <canvas id="giro" aria-hidden="true"></canvas>
@@ -166,6 +167,16 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
 #carta{max-height:calc(100svh - 32px);overflow-y:auto;position:absolute;left:50%;top:50%;width:min(78vw,400px);background:var(--paper);color:var(--wine);padding:26px 24px 20px;text-align:center;border-radius:4px;box-shadow:0 16px 40px #2a0512bb;display:grid;gap:12px;justify-items:center;transform:translate(-50%,-50%) scale(0);transition:transform .9s cubic-bezier(.2,1.3,.4,1)}
 #fin.on #carta{transform:translate(-50%,-50%) scale(1)}
 #carta img{width:100%;height:min(26svh,240px);object-fit:cover;object-position:50% 32%;border-radius:2px}
+#voz{position:relative;width:100%}
+#voz img{display:block}
+#oir{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border-radius:99px;background:var(--red);color:#fff;font-size:23px;line-height:1;white-space:nowrap;box-shadow:0 6px 16px #2a051299}
+#oir[hidden]{display:none}
+#oir svg{width:24px;flex:none}
+#oir .alto,#oir.suena .play{display:none}
+#oir.suena .alto{display:block}
+#oir::before{content:"";position:absolute;inset:0;border-radius:99px;border:3px solid var(--red);animation:onda 1.9s ease-out infinite;pointer-events:none}
+#oir.suena::before{border-color:#fff;animation-duration:.7s}
+@keyframes onda{from{transform:scale(1);opacity:.8}to{transform:scale(1.18,1.5);opacity:0}}
 #cf{font-size:28px}
 #carta strong{font:400 clamp(38px,10vw,54px)/1.05 "Yeseva One",Georgia,serif;color:var(--red)}
 #volver{font-size:21px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 12px}
@@ -185,7 +196,7 @@ body:not(.puerta) #hero>div{animation:asoma .9s ease-out}
   <canvas aria-hidden="true"></canvas>
   <button class="pill" id="abrir"></button>
   <div id="minis"></div>
-  <div id="carta" tabindex="-1"><img alt=""><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
+  <div id="carta" tabindex="-1"><div id="voz"><img alt=""><button id="oir" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/><path class="alto" d="M7 6h10v12H7z"/></svg><span></span></button></div><p id="ct"></p><strong id="cc"></strong><p id="cf"></p><button id="cerrar">Seguir entre las rosas</button><button id="volver">Volver a ver las fotos</button></div>
 </div>
 <button id="zoom" hidden aria-label="Cerrar foto"><img alt=""></button>
 <button id="son" hidden aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cruz" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -409,10 +420,10 @@ function abrirTorbellino(){
   vortice.abrir();return true}
 $('#abrir').textContent=C.botonCarta;
 $('#abrir').onclick=()=>{fin.classList.add('on');$('#carta').focus({preventScroll:true})};
-$('#cerrar').onclick=()=>fin.classList.remove('on');
+$('#cerrar').onclick=()=>{callar();fin.classList.remove('on')};
 $('#rosa').onclick=()=>abrirTorbellino()||abrirFinal(false);
 fc.onclick=e=>{if(!quiet)estallar(e.clientX,e.clientY,26)};
-$('#volver').onclick=()=>{if(vortice)vortice.cerrar();fin.hidden=true;fin.classList.remove('on','t3','lista');chispas=[];document.body.classList.remove('lock','fin3');scrollTo({top:primeraFoto(),behavior:'instant'})};
+$('#volver').onclick=()=>{callar();if(vortice)vortice.cerrar();fin.hidden=true;fin.classList.remove('on','t3','lista');chispas=[];document.body.classList.remove('lock','fin3');scrollTo({top:primeraFoto(),behavior:'instant'})};
 $('#zoom').onclick=()=>{$('#zoom').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').hidden=true});
 
@@ -422,7 +433,18 @@ au.loop=true;au.preload='auto';au.src=C.musica+(C.inicio?'#t='+C.inicio:'');
 const boton=()=>$('#son').setAttribute('aria-pressed',String(quiere));
 const sonar=()=>au.play().then(()=>{$('#son').hidden=false}).catch(()=>{});
 $('#son').onclick=()=>{quiere=!quiere;quiere?sonar():au.pause();boton()};
-document.addEventListener('visibilitychange',()=>{if($('#son').hidden)return;document.hidden?au.pause():quiere&&sonar()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)callar();if($('#son').hidden)return;document.hidden?au.pause():quiere&&sonar()});
+/* Mensaje de voz sobre la foto de la carta. La música se pausa mientras habla (en iPhone no se puede bajar el volumen) */
+const voz=new Audio(),oir=$('#oir');let habia=false;
+const rotulo=t=>{$('#oir span').textContent=t};
+function callar(){if(!oir.classList.contains('suena'))return;
+  oir.classList.remove('suena');voz.pause();rotulo(C.voz.boton);if(habia&&quiere&&!document.hidden)sonar();habia=false}
+if(C.voz&&C.voz.src){
+  voz.preload='auto';voz.src=C.voz.src;rotulo(C.voz.boton);oir.hidden=false;
+  voz.onended=callar;voz.onerror=()=>{callar();oir.hidden=true};
+  oir.onclick=()=>{if(oir.classList.contains('suena'))return callar();
+    habia=!au.paused;au.pause();voz.currentTime=0;oir.classList.add('suena');rotulo(C.voz.sonando);voz.play().catch(callar)};
+}
 /* ---------- Entrada: el toque en "Entrar" es el que habilita la música ---------- */
 const E=C.entrada,limpio=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 put('#pt',E.titulo);put('#pa',E.ayuda);$('#entrar').textContent=E.boton;

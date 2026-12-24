@@ -52,6 +52,8 @@ const CONFIG = {
 
   // Carta que aparece entre las rosas
   carta: "Con todo lo lindo y todo lo difícil que tiene la vida, qué suerte cruzarla con vos.",
+  // Mensaje de voz: el botón va sobre la foto de la carta. Con src: "" no aparece
+  voz: { src: "mensaje.mp3", boton: "Escuchame", sonando: "Matías..." },
   cierre: "Te amo",
   firma: "Matías",
 };
