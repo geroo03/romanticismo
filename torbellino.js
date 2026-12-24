@@ -66,7 +66,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
   const tono = () => { const r = Math.random(); return r < .34 ? 0 : r < .52 ? 1 : r < .72 ? 3 : r < .92 ? 2 : 4; };
 
   /* ---------- Disco: tres brazos en espiral que caen hacia el centro ---------- */
-  puntos(chico ? 1500 : 2600, () => ({
+  puntos(chico ? 1200 : 2600, () => ({
     p: [0, 0, 0], d: [rnd(0, TAU), tono(), rnd(-.5, .5), Math.random() < .06 ? rnd(4.4, 5.6) : rnd(1.7, 3.5)],
     e: [Math.random(), Math.floor(rnd(0, 3)) / 3 * TAU + gauss() * .42, gauss()],
   }), 'aD', 'attribute vec3 aD;', `
@@ -83,7 +83,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
 
   /* ---------- Corazón de rosas: se arma desde el torbellino y late ---------- */
   const E = .8, ALTO = 7;
-  puntos(chico ? 620 : 900, i => {
+  const corazonRosas = puntos(chico ? 540 : 900, i => {
     const t = rnd(0, TAU), borde = i % 3 === 0, k = borde ? rnd(.95, 1.02) : Math.sqrt(Math.random()) * .93, s = Math.sin(t);
     const x = 16 * s * s * s * k * E, y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k * E + 2;
     const z = (Math.random() < .7 ? 1 : -1) * Math.sqrt(Math.max(0, 1 - k * k)) * 6.5 + gauss() * .5;
@@ -100,7 +100,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       tam *= f * uLatido; vLuz = .8 + .035 * position.z + o * .3;`);
 
   /* ---------- Estallido: rosas que salen del corazón al tocar la última flor ---------- */
-  puntos(chico ? 420 : 700, () => {
+  const estallido = puntos(chico ? 340 : 700, () => {
     const u = rnd(-1, 1), a = rnd(0, TAU), s = Math.sqrt(1 - u * u), v = rnd(18, 85);
     return { p: [0, 0, 0], d: [rnd(0, TAU), Math.random() < .3 ? 5 + Math.floor(rnd(0, 3)) : tono(), rnd(-3, 3), rnd(1.6, 4)],
       e: [s * Math.cos(a) * v, u * v + 12, s * Math.sin(a) * v] };
@@ -109,7 +109,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       tam *= smoothstep(0., .12, uBoom) * smoothstep(5., 3., uBoom);`);
 
   /* ---------- Pétalos que suben en remolino ---------- */
-  puntos(chico ? 170 : 300, () => ({
+  puntos(chico ? 130 : 300, () => ({
     p: [0, 0, 0], d: [rnd(0, TAU), 5 + Math.floor(rnd(0, 3)), rnd(-1.2, 1.2), rnd(.8, 1.8)],
     e: [Math.random(), rnd(0, TAU), rnd(6, 34)],
   }), 'aD', 'attribute vec3 aD;', `
@@ -141,7 +141,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       for (let i = 0; i < 40; i++) { const t = orden[i % orden.length], w = g.measureText(t).width + 130; if (suma + w > largo) break; usadas.push([t, w]); suma += w; }
       const aire = (largo - suma) / Math.max(1, usadas.length); let x = 0;
       for (const [t, w] of usadas) { g.fillText(t, x + (w + aire) / 2, 66); g.fillText('♥', x + w + aire - 4, 66); x += w + aire; }
-      const tex = new T.CanvasTexture(c); tex.wrapS = T.RepeatWrapping; tex.repeat.x = -1; tex.anisotropy = 4;
+      const tex = new T.CanvasTexture(c); tex.wrapS = T.RepeatWrapping; tex.repeat.x = -1; tex.anisotropy = 4; render.initTexture(tex);
       const m = new T.Mesh(new T.CylinderGeometry(R, R, alto, 72, 1, true),
         new T.MeshBasicMaterial({ map: tex, side: T.BackSide, transparent: true, depthWrite: false, opacity: 0 }));
       m.userData = { v: (f % 2 ? -1 : 1) * rnd(.05, .075), f }; m.renderOrder = 1; escena.add(m); anillos.push(m);
@@ -161,6 +161,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
     let f = 50; do g.font = `700 ${f}px Caveat,"Segoe Print",cursive`; while (g.measureText(texto).width > 470 && --f > 24);
     g.fillText(texto, 256, 590);
     const tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
+    render.initTexture(tex); // sube a la placa ahora, no cuando aparece: evita el tirón
     const s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: false }));
     s.userData = { im }; s.visible = false; s.scale.setScalar(.001); escena.add(s); marcos[i] = s;
   }
@@ -170,7 +171,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
   const cam = { d: 60, el: 1.2, az: -1.5 }, delante = new T.Vector3(), lado = new T.Vector3(), foco = new T.Vector3();
   function medir() {
     const w = lienzo.clientWidth, h = lienzo.clientHeight; vertical = h > w;
-    pr = Math.min(devicePixelRatio || 1, chico ? 2 : 1.75, tope);
+    pr = Math.min(devicePixelRatio || 1, chico ? 1.5 : 1.75, tope);
     render.setPixelRatio(pr); render.setSize(w, h, false);
     camara.aspect = w / h; camara.updateProjectionMatrix();
     const tan = Math.tan(FOV / 2 * Math.PI / 180);
@@ -206,11 +207,12 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       const fin = tf >= 0;
       if (fin) { if (tf < 5 && tf + dt >= 5) alTerminar(); tf += dt; }
       t += dt; cuadros++;
-      // si el teléfono no llega a ~33 cuadros por segundo: primero baja la resolución y después saca rosas
-      lento = mix(lento || dt, dt, .04);
-      if (lento > .031 && cuadros > 70 && nivel < 3) {
+      // si no llega a ~48 cuadros por segundo: baja la resolución, después saca rosas y por último baja otra vez
+      lento = mix(lento || dt, dt, .05);
+      if (lento > .021 && cuadros > 50 && nivel < 3) {
         nivel++; cuadros = 0; lento = 0;
-        if (nivel < 3) { tope = nivel === 1 ? 1.5 : 1.1; medir(); } else capas.forEach(o => o.geometry.setDrawRange(0, Math.floor(o.userData.n * .6)));
+        if (nivel === 2) capas.forEach(o => o.geometry.setDrawRange(0, Math.floor(o.userData.n * .65)));
+        else { tope = nivel === 1 ? 1.25 : 1; medir(); }
       }
       U.uT.value += dt * (1 + Math.min(4, Math.abs(v) * 2.2)); // deslizar acelera el remolino
       U.uAbre.value = clamp(t / 3.2);
@@ -218,6 +220,7 @@ window.crearTorbellino = function ({ lienzo, zona, rosas, petalos, frases, alToc
       U.uBoom.value = Math.min(9, U.uBoom.value + dt);
       const forma = fin ? 1 : clamp((p - .35) / Math.max(1, n - .5)), k7 = 1 - Math.exp(-dt * 5);
       U.uForma.value = mix(U.uForma.value, forma, k7);
+      corazonRosas.visible = U.uForma.value > .004; estallido.visible = U.uBoom.value < 5; // lo que no se ve, no se dibuja
       const listo = suave(clamp((U.uForma.value - .8) / .2)), l = (t * 1.1) % 1; // dos golpes por latido
       const golpe = Math.exp(-Math.pow((l - .1) / .06, 2)) + .6 * Math.exp(-Math.pow((l - .32) / .07, 2));
       U.uLatido.value = 1 + .07 * golpe * listo;

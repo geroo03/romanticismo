@@ -289,7 +289,10 @@ function medir(){
 let antW=0,vortice=null;
 function lienzos(){
   D=Math.min(devicePixelRatio||1,2);medir();
-  if(vortice){vortice.medir();$('#viaje').style.height=(N+.9)*95+'svh';paradas();return}
+  if(vortice){
+    // en el celular la barra del navegador aparece y desaparece al deslizar: eso no tiene que rearmar la escena
+    const k=[W,H,$('#giro').clientHeight].join();if(k===antW){ubicar();return}antW=k;
+    vortice.medir();$('#viaje').style.height=(N+.9)*95+'svh';ubicar();paradas();return}
   if(W===antW&&Math.abs(cv.height/D-innerHeight)<130)return; // la barra del navegador móvil no redibuja todo
   antW=W;$('#viaje').style.height=(N+.9)*95+'svh';ajustar(cv,W,innerHeight);
   const r=$('#ramo'),h=$('#hero').clientHeight,x=ajustar(r,W,h),paso=W<600?50:74,L=[];
@@ -333,7 +336,11 @@ const primeraFoto=()=>lugarFoto(0);
 /* un punto de parada por foto: cada gesto avanza una sola */
 function paradas(){const v=$('#viaje');v.querySelectorAll('.parada').forEach(e=>e.remove());
   for(let i=0;i<N;i++){const e=document.createElement('i');e.className='parada';e.style.top=Math.min(lugarFoto(i),lugarFoto(N-.98))-v.offsetTop+'px';v.append(e)}}
-function destino(){const v=$('#viaje'),q=clamp((scrollY-v.offsetTop+H*.35)/(v.offsetHeight-H*.95))*(N-.1)-.9;
+/* posiciones guardadas: leerlas en cada cuadro obliga al navegador a recalcular la página */
+let vTop=0,vAlto=1,uTop=1,cyAnt=-1;
+function ubicar(){const v=$('#viaje');vTop=v.offsetTop;vAlto=v.offsetHeight;uTop=$('#ultima').offsetTop}
+new ResizeObserver(ubicar).observe(document.body);
+function destino(){const q=clamp((scrollY-vTop+H*.35)/(vAlto-H*.95))*(N-.1)-.9;
   if(q>=N-1)return N-1;const i=Math.floor(q);return i+soft(clamp((q-i-.12)/.76))}
 
 let ult=0;
@@ -344,9 +351,9 @@ function cuadro(ms){
   const n=quiet?destino():mix(p,destino(),1-Math.exp(-dt*7));
   pv=dt?(n-p)/dt:0;p=n;giro=mix(giro,quiet?0:clamp(pv*7,-11,11),1-Math.exp(-dt*5));
   if(vortice){
-    const u=$('#ultima'),fuera=clamp((scrollY-u.offsetTop+H*.95)/(H*.7)); // la última foto también entra al corazón
+    const fuera=clamp((scrollY-uTop+H*.95)/(H*.7)); // la última foto también entra al corazón
     vortice.cuadro(dt,{puerta:document.body.classList.contains('puerta'),p:p+soft(fuera),n:N,v:pv});
-    if(fuera>0)u.style.setProperty('--cy',vortice.corazon().toFixed(1)+'px');
+    if(fuera>0){const y=vortice.corazon();if(Math.abs(y-cyAnt)>.5){cyAnt=y;$('#ultima').style.setProperty('--cy',y.toFixed(1)+'px')}}
     $('#pista').classList.toggle('si',!document.body.classList.contains('lock')&&p>-.3&&p<.6);
     return}
   const a=clamp(scrollY/($('#ultima').offsetTop-H*.25))*2,i=Math.min(1,a|0);
