@@ -13,3 +13,7 @@ Dedicatoria web: fotos que aparecen al deslizar, música de fondo y un final con
 ## Publicar
 
     npx vercel --prod
+
+## Flores amarillas
+
+`flores-amarillas/index.html`: corazón de partículas en 3D (Three.js desde CDN). Textos, fotos y música se cambian en el objeto `CONFIG` del mismo archivo. Se ve en `/flores-amarillas/`.
